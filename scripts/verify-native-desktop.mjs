@@ -9,7 +9,7 @@ import { tmpdir, release } from 'node:os';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright-core';
-import { createReaderAnnotations, verifyRestartedAnnotations } from './verify-reader-annotations.mjs';
+import { createReaderAnnotations, verifyDrawnAnnotations, verifyRestartedAnnotations } from './verify-reader-annotations.mjs';
 
 const [executable, archive, upgradeDirectory] = process.argv.slice(2);
 if (!executable || !archive) throw Error('Expected an Obsidian executable and a SwordDock preview ZIP.');
@@ -191,6 +191,7 @@ await runDesktop(async (page, context) => {
   assert.match(await scripture.innerText(), /his only born Son, that whoever believes in him/i);
   if (process.env.SWORDDOCK_TEST_ANNOTATIONS) {
     await createReaderAnnotations(page, scratch);
+    await verifyDrawnAnnotations(page, scratch);
     await scripture.locator('.vd-verse-num').click();
   }
   await command(page, 'open-library');

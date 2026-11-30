@@ -401,8 +401,19 @@ body.is-mobile .versedock .vd-icon-button { min-width: 44px; min-height: 44px; }
 .versedock .vd-study-card-content { overflow-wrap: anywhere; }
 .versedock .vd-inspector-header { display: flex; justify-content: space-between; align-items: center; padding: 15px 14px 12px; gap: 8px; }
 .versedock .vd-inspector-header strong { font-size: 13px; }
-.versedock .vd-inspector-tabs { display: flex; overflow-x: auto; border-bottom: 1px solid var(--vd-border); gap: 1px; padding-inline: 9px; }
+.versedock .vd-inspector-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  border-bottom: 1px solid var(--vd-border);
+}
 .versedock .vd-inspector-tabs [role="tab"] {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  white-space: nowrap;
   border-radius: 0; font-size: 12px; color: var(--vd-muted);
   padding: 7px 10px 10px; border-bottom: 2px solid transparent; cursor: pointer;
 }
@@ -826,7 +837,6 @@ body.is-mobile .versedock .vd-icon-button { min-width: 44px; min-height: 44px; }
   gap: 3px;
   padding: 7px 9px 5px;
   flex: 0 0 auto;
-  flex-wrap: wrap;
   background: var(--vd-panel);
 }
 .versedock .vd-inspector-tabs [role="tab"] {
@@ -1536,8 +1546,48 @@ body.is-mobile .versedock.vd-reader .vd-study-display-bar { flex-wrap: wrap; }
 .versedock .vd-mark-green { --vd-mark-ink: #339867; }
 .versedock .vd-mark-blue { --vd-mark-ink: #518ed3; }
 .versedock .vd-mark-rose { --vd-mark-ink: #cd618d; }
-.versedock .vd-mark-highlight { background-color: color-mix(in srgb, var(--vd-mark-ink) 34%, transparent); }
-.versedock .vd-mark-underline { text-decoration: underline 2px var(--vd-mark-ink); text-underline-offset: 0.16em; }
+.versedock .vd-mark-violet { --vd-mark-ink: #9a6bd5; }
+.versedock .vd-mark-orange { --vd-mark-ink: #d36e38; }
+.versedock .vd-mark-highlight {
+  background-color: color-mix(in srgb, var(--vd-mark-ink) var(--vd-mark-opacity, 34%), transparent);
+}
+.versedock .vd-mark-underline, .versedock .vd-mark-wavy {
+  text-decoration-line: underline;
+  text-decoration-color: var(--vd-mark-ink);
+  text-decoration-color: color-mix(in srgb, var(--vd-mark-ink) var(--vd-mark-opacity, 100%), transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.16em;
+}
+.versedock .vd-mark-wavy { text-decoration-style: wavy; }
+.versedock .vd-draw-mark[aria-pressed="true"] { color: var(--text-accent); background: var(--background-modifier-active-hover); }
+.versedock .vd-annotation-selection-status {
+  padding: .35em 1em;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+.versedock .vd-annotation-selection-status:not(.is-drawing) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.versedock .vd-passage.is-drawing-annotation {
+  cursor: crosshair;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.vd-annotation-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: .6em 1em;
+  margin-block: .8em;
+}
+.vd-annotation-controls label:not([hidden]) { display: grid; gap: .3em; }
+.vd-annotation-controls select, .vd-annotation-opacity, .vd-annotation-opacity input { width: 100%; }
+.vd-annotation-controls input[type=color] { min-width: 3em; min-height: 2em; }
+.vd-annotation-opacity { grid-column: 1 / -1; }
 .vd-annotation-editor textarea { display: block; width: 100%; margin-block: 0.4em 1em; }
 .vd-annotation-editor blockquote { max-height: 26vh; overflow: auto; }
 .vd-annotation-editor .vd-action-row { margin-block: 0.8em; }

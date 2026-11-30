@@ -9,7 +9,7 @@ import {DEFAULT_SETTINGS,type SwordDockController} from '../src/controller';
 import {parseReference} from '../src/core/references';
 import type {WorkspaceLeaf} from 'obsidian';
 import type {ChapterData} from '../src/core/library';
-type Doc={body:Element;activeElement:Element|null};
+type Doc=EventTarget & {body:Element;activeElement:Element|null};
 class Element {
  children:Element[]=[];parent:Element|null=null;dataset:Record<string,string>={};attributes:Record<string,string>={};
  className='';textContent='';scrollTop=0;clientWidth=400;emptyCalls=0;style={setProperty:vi.fn()};
@@ -38,7 +38,7 @@ class Element {
  focus(){this.ownerDocument.activeElement=this;}
 }
 function environment(){
- const doc={} as Doc;doc.body=new Element('body',doc);doc.activeElement=doc.body;
+ const doc=new EventTarget() as Doc;doc.body=new Element('body',doc);doc.activeElement=doc.body;
  vi.stubGlobal('document',doc);vi.stubGlobal('HTMLInputElement',class{});
  vi.stubGlobal('window',{clearTimeout:vi.fn()});
  return {doc,root:doc.body.createDiv(),outside:doc.body.createEl('input')};

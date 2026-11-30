@@ -1,8 +1,23 @@
 # Reading and studying with SwordDock Bible
 
-This walkthrough uses John 3 in the World English Bible (WEB) that comes with SwordDock. The screenshots show desktop Obsidian on macOS. Run the named commands from Obsidian’s command palette.
+This walkthrough uses John 3 in the bundled World English Bible (WEB). The screenshots and animations come from a disposable Obsidian vault. Open Obsidian’s command palette and search for the **SwordDock Bible** command named in each exercise.
 
-[Installation and upgrades](../README.md#installation-and-upgrades) · [Find a passage](#find-a-passage) · [Study a word](#study-a-word) · [Search the text](#search-the-text) · [Insert a passage into a note](#insert-a-passage-into-a-note) · [Find your offline resources](#find-your-offline-resources)
+| Familiar task | Follow the walkthrough |
+| --- | --- |
+| Set up SwordDock in a vault | [Install and enable](#install-and-enable) |
+| Read a passage and navigate the Bible | [Find a passage](#find-a-passage), [Set up the Reader](#set-up-the-reader) |
+| Study Scripture with commentary, cross-references and dictionaries | [Use the Inspector](#use-the-inspector), [Study a word](#study-a-word) |
+| Compare editions side by side | [Compare Bible editions](#compare-bible-editions) |
+| Search for Scripture | [Search the text](#search-the-text) |
+| Save a passage or take a study note | [Bookmark and revisit a passage](#bookmark-and-revisit-a-passage), [Insert a passage into a note](#insert-a-passage-into-a-note) |
+| Mark exact words and whole verses | [Annotation tutorial](annotations.md) |
+| Build and maintain an offline library | [Find your offline resources](#find-your-offline-resources), [Install publisher modules](#install-publisher-modules), [Import a local file](#import-a-local-file), [Manage resources and storage](#manage-resources-and-storage) |
+
+## Install and enable
+
+In Obsidian, open **Settings → Community plugins → Browse**, find **SwordDock Bible**, then choose **Install** and **Enable**. To update an existing installation, use **Check for updates** in **Community plugins**. The Reader opens with the bundled WEB and works offline. See the README for manual installation and keeping existing vault data during upgrades.
+
+![Community plugins with SwordDock Bible installed and ready to enable](screenshots/enable-plugin.png)
 
 ## Find a passage
 
@@ -10,13 +25,23 @@ Run **Open Bible Reader**, then **Quick Jump to Scripture reference**. Enter `Jo
 
 ![Quick Jump showing verses 16 through 18 and the WEB offline badge](screenshots/quick-jump.png)
 
-Click verse 16 to select it. The action bar beside the verse lets you copy it, open a study note, or bookmark it. To select a range, click the first verse and Shift-click the last one.
+Click or tap the verse number **16** to select it. The action bar beside the verse lets you copy it, open a study note, or bookmark it. To select a range, click the first verse number and Shift-click the last one. With keyboard focus on a verse, press Enter to select it. Use Shift+Enter to extend the selection.
 
 ![Reader with John 3:16 highlighted and its verse actions visible](screenshots/reader.png)
 
-Run **Open Bible Study Desk** to read alongside commentary and cross-references. Use **Commentary source** to choose Matthew Henry or an installed commentary. **Find commentaries** opens the download wizard. **Read more** shows the selected source’s full entry in the same Inspector. In **Lexicon**, enter a Strong’s identifier such as **G25** or **H430** to read its offline definition. The Inspector on the right follows the selected passage. Click **Follow** to pin the Inspector to that verse while you read elsewhere. Click **Pinned** to resume following.
+## Set up the Reader
+
+Open the Reader’s **Appearance** control to switch between **Classic**, **Compact study** and **Focus**. Adjust typeface, text size, line spacing and reading width. The book and chapter buttons open pickers. The arrows beside them move to the previous or next chapter. The Reader’s back and forward arrows retrace your passage navigation. Where the controls are condensed, use the Reader’s **More actions** or **Quick Jump**.
+
+## Use the Inspector
+
+Run **Open Bible Study Desk** to read alongside commentary and cross-references. The Inspector tabs stay in a single row. Swipe across them on a touch screen, use a trackpad or the horizontal scrollbar, or focus the active tab and use Left, Right, Home or End. The selected tab stays visible when you switch. Use **Commentary source** to choose Matthew Henry or an installed commentary. **Find commentaries** opens the download wizard. **Read more** shows the selected source’s full entry in the same Inspector. In **Lexicon**, enter a Strong’s identifier such as **G25** or **H430** to read its offline definition. The Inspector on the right follows the selected passage. Click **Follow** to pin the Inspector to that verse while you read elsewhere. Click **Pinned** to resume following.
 
 ![Study Desk with the Reader in the center and the Inspector showing commentary and related verses for John 3:16](screenshots/study-desk.png)
+
+Open **References** to follow a cross-reference, or open **Notes** to find the primary passage note and related Markdown files. **Resource Info** shows information about the selected Bible. **Bookmarks**, **Highlights** and **History** take you back to saved passages and recent reading.
+
+![Switching from Study to Lexicon and History in the narrow Inspector](screenshots/inspector-tabs.gif)
 
 ## Study a word
 
@@ -30,11 +55,27 @@ Select **ἠγάπησεν** (“loved”). Its detail panel identifies the verb
 
 For colored highlights, underlines and notes on selected words, see the [annotation guide](annotations.md).
 
+For a previously installed tagged KJV, **Word study** exposes the edition’s own tagged words. Select a word to pin it, then use **Word**, **Lexicon** and **Occurrences** in Instant Details. The WEB interlinear exercise uses the independent Berean companion.
+
+## Compare Bible editions
+
+With a second Bible installed, open **Parallel** in the Inspector for a side-by-side passage check. Run **Open Bible Comparison** for independent chapter panes with left and right edition selectors. Pick an installed edition in each selector. To follow the same passage from the Reader, open **Study links** in both views and assign them the same group in **Follow** mode. Use **Pinned** for a reference that stays in place while you read elsewhere.
+
+![Bible Comparison showing WEB beside a local two-verse sample, with differing source numbers and retained markup visible](screenshots/comparison.png)
+
 ## Search the text
 
 If you remember the words but not the reference, run **Search installed Bible**. To find the phrase *eternal life* in John, open John in the Reader first. In Search, choose **Current book · John** and **Exact phrase**, type `eternal life`, and choose **Search**. Select a result’s verse reference to open it in the Reader.
 
 ![Offline WEB search for “eternal life” scoped to John, with the phrase highlighted in matching verses](screenshots/search.png)
+
+Try **All words** or **Any words** when you remember several words in a different order. Use the scope picker to restrict a search to the current chapter, a book, or a testament where available in that edition.
+
+## Bookmark and revisit a passage
+
+Select verse **16** and use **Toggle bookmark verse** in the verse’s action bar. Open the Bible navigation dock and choose **Bookmarks** to return to it. **History** shows recent passages. **Highlights** lists whole-verse highlights and exact phrase marks, including editable notes. Follow the [annotation tutorial](annotations.md) for marking with a mouse, a finger or a compatible stylus.
+
+![Navigation dock with Bookmarks, Highlights and History beside the Reader](screenshots/navigation.png)
 
 ## Insert a passage into a note
 
@@ -46,12 +87,16 @@ Switch the note to Reading view to see the inserted callout.
 
 ![Rendered Markdown callout containing John 3:16 from the World English Bible](screenshots/inserted-callout.png)
 
+Use the notebook button next to a selected verse or range to open its linked study note. New study notes are Markdown files in the chosen vault folder. The Inspector’s **Notes** tab finds related files through Scripture frontmatter or backlinks to the primary passage note. Open **SwordDock settings** in the navigation dock to choose the folder used for new study notes.
+
 ## Find your offline resources
 
 Run **Open Module Library** and select **My library**. On a fresh install you’ll find WEB, Strong’s dictionaries, the Berean companion, cross-references and Matthew Henry’s Commentary. **Read WEB** opens the Reader. **Import local file** lets you preview a compatible module before installing it.
 
 ![My library showing the World English Bible, Strong’s dictionaries, installed-resource count and import control](screenshots/module-library.png)
 
+
+Run **Open Resources dock** to use an installed book, devotional, dictionary, commentary or map beside the Reader. Choose a resource type and title. A commentary follows the selected passage, a dictionary offers headword lookup, a book offers its table of contents, and a devotional offers dated readings. Open a map or illustration from Graphics to inspect it. Select text and use **Copy selection** or **Highlight selection** in entries that support text annotations.
 
 ## Install publisher modules
 
@@ -66,3 +111,22 @@ Choose **Review selected** to see the publisher, filename and estimated size for
 **Open** takes you to the installed title. After a restart, find it under **Module Library → My library**. Installed resources, source notices and fingerprints stay in the current vault. Moving to another device requires transferring the vault’s SwordDock resource files or installing the same modules there.
 
 Open **Publisher sources** to refresh a collection listing or load another page where available. A failed refresh leaves the last successful catalogue available for browsing. Obsidian 1.8.7 and later keeps these listings across restarts. On 1.8.0–1.8.6 they remain available while the vault is open. Turn on **Show unavailable** to see entries that require a publisher account or lack a supported public download. Installation accepts unencrypted MySword SQLite databases and compatible gzip or ZIP files up to 64 MiB, including the expanded content.
+
+
+![Selecting Bridgeway Bible Commentary, reviewing the source and finishing the install](screenshots/publisher-install.gif)
+
+### If a download stops
+
+Read the status under the title. For an interrupted download, keep the wizard open and choose **Retry**. Refresh the publisher listing if its file moved. An entry that requires a publisher account can be downloaded from the publisher with your own access and imported as a local file if compatible. Encrypted files and files above the size limit require a compatible edition. A Bible with malformed note or heading markers can still open. Affected verses retain all their source text, and **Source notes and markup** exposes the original verse.
+
+## Import a local file
+
+In **Module Library**, choose **Import local file**, select a resource type and choose the file. Review the title, sample entries, source metadata and notices before selecting **Install in this vault**. **Advanced Bible inspection** shows MySword Bible structure and markup. After installing, open the Bible from the Reader’s edition selector or the study module through **My library**. The original publisher numbering and source stay with the installed module.
+
+![Local module import preview showing the file, detected Bible type and vault destination](screenshots/local-import.png)
+
+## Manage resources and storage
+
+Open **Module Library → My library → Manage storage** to review the resources stored in your vault. The plugin settings also have a **Manage storage** button. Use **Manage additional resources** to review installed versions, check provenance or remove a generation you have finished using. In **Review all resource storage**, review the category and file count before clearing anything. If a bundled file is missing, use **Recheck bundled resources** or reinstall the matching release files into the same plugin folder.
+
+![Storage review showing the bundled resources, size and availability](screenshots/storage.png)

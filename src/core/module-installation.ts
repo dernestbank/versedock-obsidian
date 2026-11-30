@@ -70,7 +70,11 @@ export function validateReadingContent(module:ReadingModule):void {
   if(entry.reference){const ref=entry.reference;
    if(![ref.book,ref.chapter,ref.verse,ref.endVerse].every(Number.isSafeInteger)||ref.book<1||ref.book>66||ref.chapter<0||ref.chapter>200||ref.verse<0||ref.endVerse<ref.verse||ref.endVerse>200)throw new Error('Invalid source reference.');
    const coordinate=[ref.book,ref.chapter,ref.verse,ref.endVerse].join('.');
-   if(coordinates.has(coordinate))throw new Error('Duplicate source coordinate.');coordinates.add(coordinate);
+   // A publisher can supply several distinct commentary entries at the same range.
+   if(module.kind!=='commentary'){
+    if(coordinates.has(coordinate))throw new Error('Duplicate source coordinate.');
+    coordinates.add(coordinate);
+   }
   }
   if(study&&entry.source===undefined)throw new Error('Retained study source text is missing.');
   if(module.kind==='commentary'&&!entry.reference)throw new Error('Commentary source coordinates are missing.');

@@ -16,8 +16,21 @@ describe('installed study content',()=>{
  it('retains unsupported tags visibly instead of silently discarding them',()=>{
   expect(decodeImportedVerse(1,'Text <UNKNOWN> remains').text).toContain('<UNKNOWN>');
  });
- it('refuses an unclosed annotation rather than silently hiding the rest of Scripture',()=>{
-  expect(()=>decodeImportedVerse(1,'Scripture <RF>unclosed note and remaining source')).toThrow(/annotation|markup/i);
+ it.each([
+  'Scripture <RF>unclosed note and remaining source',
+  'Scripture <RF><TS>crossed<Rf><Ts> and remaining source',
+  'Scripture <Rf> stray closer and remaining source',
+ ])('retains the exact verse when annotation markers are malformed: %s',raw=>{
+  expect(decodeImportedVerse(1,raw)).toMatchObject({text:raw,source:raw});
+ });
+ it('installs and opens a Bible containing malformed source annotation markers',async()=>{
+  const raw='Text <RF> note and remaining Scripture';
+  const affected={...records,records:[{...records.records[0],source:raw},records.records[1]]};
+  const module=await prepareStudyContent(affected,source);
+  expect(module.notice).toMatch(/1 verse.*annotation markup/i);
+  const bible=await ImportedBibleResource.create(module,{bytes:100,files:2},async()=>{});
+  const verses=await bible.getPassage(parseReference('John 3:16-17'));
+  expect(verses.map(verse=>verse.text)).toEqual([raw,records.records[1].source]);
  });
  it('handles independent overlapping added-word and red-letter switches in the real publisher source',()=>{
   const verse=decodeImportedVerse(23,'<FR>If any <FI>man<Fr><Fi><WG1536><FR> will come after me.<Fr>');

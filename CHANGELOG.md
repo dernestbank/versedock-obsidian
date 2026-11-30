@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.18 — Phrase marking and publisher imports
+
+- Keep the exact verse text selected when the native selection closes. Preview and save marker, straight underline or wavy underline with a preset or custom color and adjustable opacity. Use the pencil tool to drag across words with a finger or compatible stylus.
+- Scroll the Study Inspector tabs horizontally in a single row.
+- Keep each commentary entry when a publisher provides several notes at the same verse range. Preserve the full source of Bible verses with malformed note or heading markers.
+- Follow the expanded [reading tutorial](docs/reading-guide.md) and [annotation guide](docs/annotations.md) with screenshots and animations included in the offline ZIP.
+
 ## 0.1.17 — Discovery compatibility
 
 - On Obsidian 1.8.0–1.8.6, the discovery wizard keeps its publisher listings available while the vault is open. On 1.8.7 and later, existing cached listings persist across restarts.

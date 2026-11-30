@@ -1,5 +1,6 @@
 import { AnnotationModal } from "./annotation-modal";
-import { selectedMarkParts, paintAnnotations } from "./reader-annotation-text";
+import { paintAnnotations } from "./reader-annotation-text";
+import { bindReaderAnnotationTools } from "./reader-annotation-tools";
 import type { MarkPart } from "../core/annotations";
 import { ItemView, Menu, Notice, setIcon, type WorkspaceLeaf } from "obsidian";
 import { BOOKS, type BookInfo } from "../core/books";
@@ -22,6 +23,7 @@ let readerViewSequence = 0;
 export class ReaderView extends ItemView {
   private unsubscribe: (() => void) | null = null;
   private renderId = 0;
+  private annotationTools?: AbortController;
   private rendering:Promise<void>=Promise.resolve();
   private scroll: HTMLElement | null = null;
   private readonly domScope = `versedock-reader-${++readerViewSequence}`;
@@ -40,6 +42,7 @@ export class ReaderView extends ItemView {
     this.registerDomEvent(document, "keydown", event => {
       if (!isFocusEscape(event) || this.plugin.settings.mode !== "focus"
         || this.app.workspace.getActiveViewOfType(ReaderView) !== this) return;
+      if (this.contentEl.querySelector(".vd-passage.is-drawing-annotation")) return;
       const active = document.activeElement as HTMLElement | null;
       const protectedOrigin = '.modal-container,[role="dialog"],input,textarea,select,[contenteditable="true"],.vd-type-popover,.vd-link-popover';
       // Obsidian can dismiss a dialog and restore Reader focus before this
@@ -65,6 +68,7 @@ export class ReaderView extends ItemView {
   }
   async onClose(): Promise<void> {
     ++this.renderId;
+    this.annotationTools?.abort();
     this.interlinearPanel?.dispose(); this.interlinearPanel = null;
     this.unsubscribe?.(); this.unsubscribe = null;
     this.wordDetails?.dispose();
@@ -235,6 +239,7 @@ export class ReaderView extends ItemView {
 
   private async renderContent(): Promise<void> {
     const version = ++this.renderId;
+    this.annotationTools?.abort();
     const document = this.contentEl.ownerDocument;
     const ref = this.plugin.currentRef;
     const previousScroll = this.scroll?.scrollTop ?? 0;
@@ -284,26 +289,16 @@ export class ReaderView extends ItemView {
     editionButton.setAttribute("aria-haspopup", "menu");
     editionButton.title = (this.plugin.readerBible.metadata?.title ?? "Unavailable") + " · Offline";
     const edition = this.plugin.settings.bibleEdition;
-    const partsForMark = () => {
-      const passage = app.querySelector<HTMLElement>(".vd-passage");
-      if (!passage) return [];
-      const selection = app.ownerDocument.getSelection();
-      const range = selection?.rangeCount && !selection.isCollapsed ? selection.getRangeAt(0) : null;
-      const selected = Array.from(passage.querySelectorAll<HTMLElement>(".is-selected .vd-verse-text"), el => el.dataset.reference!);
-      return selectedMarkParts(passage, range, selected);
-    };
     const openMark = (parts: MarkPart[]) => {
       if (!parts.length) { new Notice("Select a verse or some Scripture text first."); return; }
       new AnnotationModal(this.plugin, {id: crypto.randomUUID(), edition, parts, color: "amber", style: "highlight", note: ""}).open();
     };
-    let pressedParts: MarkPart[] | null = null;
-    const markButton = iconButton(tools, "highlighter", "Mark selected text or verses", () => {
-      openMark(pressedParts ?? partsForMark());
-      pressedParts = null;
-    });
-    markButton.addEventListener("pointerdown", () => { pressedParts = partsForMark(); });
-    markButton.addEventListener("pointercancel", () => { pressedParts = null; });
-    markButton.addEventListener("keydown", () => { pressedParts = null; });
+    const markButton = iconButton(tools, "highlighter", "Mark selected text or verses");
+    const drawButton = iconButton(tools, "pencil", "Draw mark on Scripture", undefined, "vd-draw-mark");
+    drawButton.setAttribute("aria-pressed", "false");
+    const annotationStatus = app.createDiv({ cls: "vd-annotation-selection-status", attr: { role: "status" } });
+    annotationStatus.hidden = true;
+    markButton.disabled = drawButton.disabled = true;
     const tagged = this.plugin.settings.bibleEdition === "kjv";
     if (tagged || this.plugin.settings.bibleEdition === "webp") {
       const study = app.createDiv({ cls: "vd-study-display-bar", attr: { "aria-label": "Scripture study display" } });
@@ -405,6 +400,9 @@ export class ReaderView extends ItemView {
     }
     if (version !== this.renderId) return;
     const passage = article.createDiv({ cls: "vd-passage" });
+    this.annotationTools = new AbortController();
+    bindReaderAnnotationTools(passage, markButton, drawButton, annotationStatus, openMark, this.annotationTools.signal);
+    markButton.disabled = drawButton.disabled = false;
     const chapterPrefix = ref.book.osis + "." + ref.chapter + ".";
     const marks = this.plugin.settings.annotations.filter(mark => !mark.resource && mark.edition === edition && mark.parts[0].ref.startsWith(chapterPrefix));
     for (const verse of chapter.verses) {
@@ -476,6 +474,7 @@ export class ReaderView extends ItemView {
         const markId = (e.target as HTMLElement).closest("mark")?.dataset.annotationId;
         const annotation = markId && marks.find(mark => mark.id === markId);
         if (annotation && !e.shiftKey) { new AnnotationModal(this.plugin, annotation, true).open(); return; }
+        if (!e.shiftKey && verseText.contains(e.target as Node)) return;
         this.plugin.selectReference(e.shiftKey
           ? extendReferenceToVerse(ref, verse.verse)
           : { book: ref.book, chapter: ref.chapter, verse: verse.verse });

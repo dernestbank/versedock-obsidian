@@ -1,12 +1,12 @@
 import { setIcon } from "obsidian";
 import type { StudyLinkAssignment } from "../controller";
 
-export function iconButton(parent: HTMLElement, icon: string, title: string, action: () => void, cls = ""): HTMLButtonElement {
+export function iconButton(parent: HTMLElement, icon: string, title: string, action?: () => void, cls = ""): HTMLButtonElement {
   const button = parent.createEl("button", {
     cls: "vd-icon-button " + cls, attr: { type: "button", title, "aria-label": title }
   });
   setIcon(button, icon);
-  button.addEventListener("click", action);
+  if (action) button.addEventListener("click", action);
   return button;
 }
 export function textButton(parent: HTMLElement, title: string, action: () => void, cls = ""): HTMLButtonElement {
