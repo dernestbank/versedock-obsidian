@@ -1,5 +1,18 @@
 import { marksForVerse, type MarkPart, type ReaderAnnotation } from "../core/annotations";
 
+export function markOpacity(style: ReaderAnnotation["style"]): number {
+  return style === "highlight" ? 34 : 100;
+}
+
+export function applyMarkAppearance(tag: HTMLElement, mark: Pick<ReaderAnnotation, "style" | "color" | "customColor" | "opacity">): void {
+  tag.className = "vd-annotation vd-mark-" + mark.color + " vd-mark-" + mark.style;
+  if (mark.customColor) tag.style.setProperty("--vd-mark-ink", mark.customColor);
+  else tag.style.removeProperty("--vd-mark-ink");
+  tag.style.setProperty("--vd-mark-opacity", (mark.opacity ?? markOpacity(mark.style)) + "%");
+}
+
+export const SCRIPTURE_TEXT_SELECTOR = ".vd-verse-text[data-reference]";
+
 function scriptureNodes(element: HTMLElement): Text[] {
   const walker = element.ownerDocument.createTreeWalker(element, NodeFilter.SHOW_TEXT);
   const nodes: Text[] = [];
@@ -10,7 +23,7 @@ function scriptureNodes(element: HTMLElement): Text[] {
 }
 
 /** DOM ranges are in document order even when the reader drags backwards. */
-export function selectedMarkParts(passage: HTMLElement, range: Range | null, selected: string[], selector = ".vd-verse-text[data-reference]"): MarkPart[] {
+export function selectedMarkParts(passage: HTMLElement, range: Range | null, selected: string[], selector = SCRIPTURE_TEXT_SELECTOR): MarkPart[] {
   if (range && (!passage.contains(range.startContainer) || !passage.contains(range.endContainer))) return [];
   const parts: MarkPart[] = [];
   for (const el of (passage.matches(selector) ? [passage] : passage.querySelectorAll<HTMLElement>(selector))) {
@@ -56,7 +69,7 @@ export function paintAnnotations(el: HTMLElement, marks: ReaderAnnotation[], edi
         for (const { start, end: stop, mark } of intersections) {
           if (start > previous || stop < next) continue;
           const tag = el.ownerDocument.createElement("mark");
-          tag.className = "vd-annotation vd-mark-" + mark.color + " vd-mark-" + mark.style;
+          applyMarkAppearance(tag, mark);
           tag.dataset.annotationId = mark.id;
           tag.title = mark.note || mark.resource?.label || "Scripture annotation";
           tag.append(part);

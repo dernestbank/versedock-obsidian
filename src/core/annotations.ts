@@ -1,6 +1,7 @@
 import { parseOsis, type PassageReference } from "./references";
 
-export const MARK_COLORS = ["amber", "green", "blue", "rose"] as const;
+export const MARK_COLORS = ["amber", "green", "blue", "rose", "violet", "orange"] as const;
+export const MARK_STYLES = { highlight: "Marker", underline: "Underline", wavy: "Wavy underline" } as const;
 export interface MarkPart {
   ref: string;
   start: number;
@@ -12,7 +13,9 @@ export interface ReaderAnnotation {
   resource?: {key: string; label: string};
   parts: MarkPart[];
   color: typeof MARK_COLORS[number];
-  style: "highlight" | "underline";
+  style: keyof typeof MARK_STYLES;
+  customColor?: string;
+  opacity?: number;
   note: string;
 }
 
@@ -26,7 +29,7 @@ function validMark(value: unknown): value is ReaderAnnotation {
   if (!value || typeof value !== "object") return false;
   const mark = value as ReaderAnnotation;
   if (typeof mark.id !== "string" || !mark.id || typeof mark.edition !== "string" || !mark.edition ||
-      !MARK_COLORS.includes(mark.color) || !["highlight", "underline"].includes(mark.style) ||
+      !MARK_COLORS.includes(mark.color) || typeof mark.style !== "string" || !Object.hasOwn(MARK_STYLES, mark.style) ||
       typeof mark.note !== "string" || !Array.isArray(mark.parts) || !mark.parts.length) return false;
   if (mark.resource !== undefined) {
     const target = mark.resource;
@@ -47,7 +50,13 @@ function validMark(value: unknown): value is ReaderAnnotation {
 }
 
 export function restoreAnnotations(value: unknown): ReaderAnnotation[] {
-  return Array.isArray(value) ? value.filter(validMark) : [];
+  if (!Array.isArray(value)) return [];
+  return value.filter(validMark).map(({ customColor, opacity, ...anchor }) => {
+    const mark: ReaderAnnotation = anchor;
+    if (typeof customColor === "string" && /^#[\da-f]{6}$/i.test(customColor)) mark.customColor = customColor;
+    if (typeof opacity === "number" && Number.isInteger(opacity) && opacity >= 0 && opacity <= 100) mark.opacity = opacity;
+    return mark;
+  });
 }
 
 // Retain the original quote for review when an imported edition changes its wording.

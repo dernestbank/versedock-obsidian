@@ -45,3 +45,13 @@ it("restores resource excerpts alongside legacy Scripture and rejects a malforme
   expect(restoreAnnotations([resource, mark, {...resource, resource: {key: ""}},
     {...resource, parts: [{ref: "block-2", start: -2, quote: "faith"}]}])).toEqual([resource, mark]);
 });
+
+it("round-trips a wavy underline, custom shade and opacity alongside existing marks", () => {
+  const wavy = {...mark, id: "wavy", style: "wavy", customColor: "#2748a5", opacity: 63};
+  expect(restoreAnnotations(JSON.parse(JSON.stringify([mark, wavy])))).toEqual([mark, wavy]);
+});
+
+it("keeps a valid excerpt when optional appearance data is invalid", () => {
+  const malformed = {...mark, customColor: "red); background: blue", opacity: 200};
+  expect(restoreAnnotations([malformed])).toEqual([mark]);
+});
