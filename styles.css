@@ -401,8 +401,19 @@ body.is-mobile .versedock .vd-icon-button { min-width: 44px; min-height: 44px; }
 .versedock .vd-study-card-content { overflow-wrap: anywhere; }
 .versedock .vd-inspector-header { display: flex; justify-content: space-between; align-items: center; padding: 15px 14px 12px; gap: 8px; }
 .versedock .vd-inspector-header strong { font-size: 13px; }
-.versedock .vd-inspector-tabs { display: flex; overflow-x: auto; border-bottom: 1px solid var(--vd-border); gap: 1px; padding-inline: 9px; }
+.versedock .vd-inspector-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  border-bottom: 1px solid var(--vd-border);
+}
 .versedock .vd-inspector-tabs [role="tab"] {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  white-space: nowrap;
   border-radius: 0; font-size: 12px; color: var(--vd-muted);
   padding: 7px 10px 10px; border-bottom: 2px solid transparent; cursor: pointer;
 }
@@ -826,7 +837,6 @@ body.is-mobile .versedock .vd-icon-button { min-width: 44px; min-height: 44px; }
   gap: 3px;
   padding: 7px 9px 5px;
   flex: 0 0 auto;
-  flex-wrap: wrap;
   background: var(--vd-panel);
 }
 .versedock .vd-inspector-tabs [role="tab"] {

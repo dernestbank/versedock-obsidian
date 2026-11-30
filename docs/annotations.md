@@ -18,6 +18,8 @@ SwordDock stores annotations in this vault’s plugin settings. Each is attached
 
 On a touch screen, tap the pencil in the Reader toolbar (**Draw mark on Scripture**). Drag across the words and lift your finger or compatible stylus. Review the selected phrase, choose its appearance and save. The mark follows the words when text size or line wrapping changes. Tap the pencil again to exit drawing mode.
 
+![Phrase marking walkthrough showing a stylus-selected excerpt, appearance controls and saved marks in the Reader](screenshots/phrase-marking.gif)
+
 ## Mark a commentary or another resource
 
 Select words in a Matthew Henry section, a Strong’s definition, or an installed commentary, dictionary, book, or devotional. **Copy selection** copies the selected text to the clipboard. The usual copy shortcut also works. **Highlight selection** opens the same mark style, color, opacity and note controls as the Bible Reader.

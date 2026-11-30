@@ -42,6 +42,7 @@ export class ReaderView extends ItemView {
     this.registerDomEvent(document, "keydown", event => {
       if (!isFocusEscape(event) || this.plugin.settings.mode !== "focus"
         || this.app.workspace.getActiveViewOfType(ReaderView) !== this) return;
+      if (this.contentEl.querySelector(".vd-passage.is-drawing-annotation")) return;
       const active = document.activeElement as HTMLElement | null;
       const protectedOrigin = '.modal-container,[role="dialog"],input,textarea,select,[contenteditable="true"],.vd-type-popover,.vd-link-popover';
       // Obsidian can dismiss a dialog and restore Reader focus before this

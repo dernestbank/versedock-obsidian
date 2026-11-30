@@ -11,6 +11,7 @@ export function bindReaderAnnotationTools(
   signal: AbortSignal,
 ): void {
   const document = passage.ownerDocument;
+  const reader = passage.closest(".vd-reader");
   const options = { signal };
   let captured: MarkPart[] = [];
   let drawing = false;
@@ -77,12 +78,18 @@ export function bindReaderAnnotationTools(
   }, options);
   document.addEventListener("keydown", event => {
     if (event.key !== "Escape" || (!captured.length && !drawing)) return;
-    if (drawing) event.preventDefault();
+    const origin = event.target as Element | null;
+    if (!origin || !reader?.contains(origin) ||
+        origin.closest?.("input,textarea,select,[contenteditable],.vd-type-popover,.vd-link-popover")) return;
+    if (drawing) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
     endStroke();
     document.getSelection()?.removeAllRanges();
     captured = [];
     setDrawing(false);
-  }, options);
+  }, { signal, capture: true });
 
   const caretAt = (event: PointerEvent) => {
     const { clientX: x, clientY: y } = event;

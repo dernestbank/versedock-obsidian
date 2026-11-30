@@ -14,9 +14,11 @@ assets = ["main.js", "manifest.json", "styles.css", "README.md", "BRAND-GUIDELIN
 # Bundle the user-facing guides and the files they reference for offline reading.
 assets += ["CHANGELOG.md", "docs/reading-guide.md", "docs/annotations.md"]
 assets += ["docs/screenshots/" + name + ".png" for name in (
-    "annotation-editor", "enable-plugin", "insert-passage", "inserted-callout", "interlinear",
-    "discover-modules", "review-downloads", "marked-reader", "resource-highlight", "module-library", "quick-jump", "reader", "search", "study-desk", "word-detail",
+    "annotation-editor", "comparison", "enable-plugin", "insert-passage", "inserted-callout", "interlinear",
+    "discover-modules", "review-downloads", "local-import", "marked-reader", "navigation", "resource-highlight",
+    "module-library", "quick-jump", "reader", "search", "storage", "study-desk", "word-detail",
 )]
+assets += ["docs/screenshots/" + name + ".gif" for name in ("inspector-tabs", "phrase-marking", "publisher-install")]
 assets += ["assets/brand/" + name for name in (
     "README.md", "app-icon.png", "app-icon.svg", "mark.svg", "release-card.png", "release-card.svg",
     "ribbon.svg", "wordmark-dark.svg", "wordmark-light.svg", "Newsreader-OFL.txt",

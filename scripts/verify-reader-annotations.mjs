@@ -138,6 +138,16 @@ export async function verifyDrawnAnnotations(page, scratch) {
     await reader.evaluate(el => { el.style.removeProperty('max-width'); });
     await input.detach();
   }
+  await page.evaluate(() => app.commands.executeCommandById('versedock:focus-toggle'));
+  await page.locator('.vd-reader[data-mode="focus"]:visible').waitFor();
+  await pencil.focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await pencil.getAttribute('aria-pressed'), 'true');
+  await pencil.press('Escape');
+  assert.equal(await pencil.getAttribute('aria-pressed'), 'false');
+  assert.equal(await reader.getAttribute('data-mode'), 'focus');
+  await pencil.press('Escape');
+  await page.locator('.vd-reader:not([data-mode="focus"]):visible').waitFor();
 }
 
 export async function verifyRestartedAnnotations(page) {

@@ -6,7 +6,7 @@ Read the World English Bible offline in Obsidian. Study a verse with its Berean 
 
 ![SwordDock Study Desk with John 3:16 selected between the navigation dock and the Study Inspector](docs/screenshots/study-desk.png)
 
-[Follow the illustrated guide to reading, word study, search and Markdown notes](docs/reading-guide.md).
+[Follow the illustrated tutorial for reading, studying, annotating and managing an offline library](docs/reading-guide.md).
 
 ## Start reading
 
@@ -30,7 +30,7 @@ The worldwide stable distribution omits the full King James Version. WEB is the 
 
 ## Mark verses and phrases
 
-Select a verse, Shift-click to extend a verse range, or select the exact words you want to mark. Choose the **highlighter** in the Reader toolbar. Pick a color and choose **Highlight** or **Underline**. You can attach a note before saving. In a commentary, dictionary, or book, select the words and choose **Copy selection** or **Highlight selection**. [Illustrated annotation guide](docs/annotations.md)
+Select a verse number, Shift-click to extend a verse range, or select the exact words you want to mark. Choose the **highlighter** in the Reader toolbar. Pick **Marker**, **Underline**, or **Wavy underline**, then choose a color and opacity. On a touch screen, use the **pencil** tool and drag across the words with a finger or compatible stylus. In a commentary, dictionary or book, select the words and choose **Copy selection** or **Highlight selection**. [Illustrated annotation tutorial](docs/annotations.md)
 
 ## Additional resources
 

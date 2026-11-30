@@ -101,7 +101,6 @@ export class InspectorView extends ItemView {
     this.render();
     const activeTab = this.contentEl.querySelector<HTMLElement>(`[data-vd-inspector-tab="${tab}"]`);
     activeTab?.focus({ preventScroll: true });
-    activeTab?.scrollIntoView({ block: "nearest", inline: "nearest" });
     this.app.workspace.requestSaveLayout();
     this.contentEl.ownerDocument.dispatchEvent(new CustomEvent(INSPECTOR_TAB_CHANGED));
   }
@@ -114,6 +113,10 @@ export class InspectorView extends ItemView {
     this.commentaryCleanup?.(); this.commentaryCleanup = null;
     this.displayedNotePaths.clear(); this.primaryNotePath = null;
     const root = this.contentEl;
+    const oldTabs = root.querySelector<HTMLElement>(".vd-inspector-tabs");
+    const previousOffset = oldTabs?.scrollLeft ?? 0;
+    const previousTab = oldTabs?.querySelector<HTMLElement>('[aria-selected="true"]')?.dataset.vdInspectorTab;
+    const focusedTab = oldTabs?.contains(root.ownerDocument.activeElement);
     root.empty(); root.addClass("versedock", "vd-inspector");
     const top = root.createDiv({ cls: "vd-inspector-header" });
     top.createEl("strong", { text: "Study Inspector" });
@@ -127,7 +130,9 @@ export class InspectorView extends ItemView {
     pin.setAttribute("aria-label", this.pinnedReference
       ? "Unpin Inspector and follow Reader; pinned to " + refLabel(this.reference)
       : "Pin Inspector to " + refLabel(this.reference));
-    const tabs = root.createDiv({ cls: "vd-inspector-tabs", attr: { role: "tablist", "aria-label": "Inspector sections" } });
+    const tabs = root.createDiv({ cls: "vd-inspector-tabs", attr: {
+      role: "tablist", "aria-label": "Inspector sections", "aria-orientation": "horizontal"
+    } });
     INSPECTOR_TABS.forEach(tab => {
       const label = tab === "references" ? "References"
         : tab === "resource-info" ? "Resource Info"
@@ -154,6 +159,15 @@ export class InspectorView extends ItemView {
         this.activateTab(destination);
       });
     });
+    tabs.scrollLeft = previousOffset;
+    const currentTab = tabs.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (currentTab && previousTab !== this.tab) {
+      const bounds = tabs.getBoundingClientRect();
+      const selected = currentTab.getBoundingClientRect();
+      if (selected.right > bounds.right) tabs.scrollLeft += selected.right - bounds.right;
+      else if (selected.left < bounds.left) tabs.scrollLeft -= bounds.left - selected.left;
+    }
+    if (focusedTab) currentTab?.focus({ preventScroll: true });
     const activeIds = inspectorTabDomIds(this.domScope, this.tab);
     const content = root.createDiv({ cls: "vd-inspector-content", attr: {
       id: activeIds.panelId, role: "tabpanel", "aria-labelledby": activeIds.tabId

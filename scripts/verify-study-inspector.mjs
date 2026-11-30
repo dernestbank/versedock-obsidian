@@ -22,6 +22,23 @@ export async function verifyStudyInspector(page) {
   },bytes);
   const inspector = page.locator(".vd-inspector:visible").first();
   const tab = name => inspector.getByRole("tab",{name,exact:true});
+  const tabRow = inspector.getByRole("tablist");
+  await inspector.evaluate(el => { el.style.maxWidth = "260px"; });
+  const layout = await tabRow.evaluate(row => {
+    const buttons = [...row.querySelectorAll('[role="tab"]')].map(tab => tab.getBoundingClientRect());
+    return {
+      overflows: row.scrollWidth > row.clientWidth,
+      singleRow: buttons.every(button => Math.abs(button.top - buttons[0].top) < 1),
+      noOverlap: buttons.every((button, index) => index === 0 || button.left >= buttons[index - 1].right),
+    };
+  });
+  assert.deepEqual(layout, {overflows: true, singleRow: true, noOverlap: true});
+  await tab("Study").press("End");
+  assert.equal(await tab("History").getAttribute("aria-selected"), "true");
+  assert.ok(await tabRow.evaluate(row => row.scrollLeft > 0));
+  await tab("History").press("Home");
+  assert.equal(await tab("Study").getAttribute("aria-selected"), "true");
+  await inspector.evaluate(el => { el.style.removeProperty("max-width"); });
   const source = inspector.getByRole("combobox",{name:"Commentary source"});
   await source.selectOption(id);
   await inspector.getByText("A passage-specific commentary entry.",{exact:true}).waitFor();

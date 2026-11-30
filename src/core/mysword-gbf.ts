@@ -45,6 +45,17 @@ export interface GbfScan {
   htmlMarkers: number;
   unknownMarkers: number;
 }
+
+/** Check annotation pairs independently of overlapping display styles in publisher text. */
+export function hasMalformedAnnotations(tokens: readonly GbfToken[]): boolean {
+  const stack: string[] = [];
+  for (const token of tokens) {
+    if (token.family !== "RF" && token.family !== "TS") continue;
+    if (token.kind === "paired-open") stack.push(token.family);
+    if (token.kind === "paired-close" && stack.pop() !== token.family) return true;
+  }
+  return stack.length > 0;
+}
 const PAIRS: ReadonlyMap<string, string> = new Map([
   ["FI","Fi"],["FO","Fo"],["FR","Fr"],["FU","Fu"],
   ["RF","Rf"],["TS","Ts"],["Q","q"],["E","e"],

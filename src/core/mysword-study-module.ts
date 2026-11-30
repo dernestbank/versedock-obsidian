@@ -37,9 +37,10 @@ export async function inspectStudyModule(sql:SqlJsStatic,bytes:Uint8Array,kind:S
   if(metadata.verseRules)warnings.push('Publisher verse rules are retained as metadata and are not evaluated. Unsupported Bible markers stay visible.');
   if(metadata.customCss)warnings.push('Source CSS is preserved as metadata and is never executed.');
   const query=kind==='bible'?'SELECT Book,Chapter,Verse,Scripture FROM Bible ORDER BY Book,Chapter,Verse LIMIT 100001'
-   :kind==='commentary'?'SELECT Book,Chapter,FromVerse,ToVerse,Data FROM Commentary ORDER BY Book,Chapter,FromVerse,ToVerse LIMIT 100001'
+   :kind==='commentary'?'SELECT Book,Chapter,FromVerse,ToVerse,Data FROM Commentary ORDER BY Book,Chapter,FromVerse,ToVerse,Data COLLATE BINARY LIMIT 100001'
    :'SELECT Word,Data FROM Dictionary ORDER BY Word COLLATE NOCASE LIMIT 100001';
   const statement=db.prepare(query);const records:StudyRecord[]=[];const keys=new Set<string>();let size=0;
+  const commentaryCounts=new Map<string,number>();
   try{while(statement.step()){
    checkCancelled(signal);if(records.length>=100000)throw new Error('Module exceeds the supported entry count.');
    const row=statement.get();let record:StudyRecord;
@@ -49,7 +50,10 @@ export async function inspectStudyModule(sql:SqlJsStatic,bytes:Uint8Array,kind:S
    }else if(kind==='commentary'){
     const book=integer(row[0],1,66,'book'),chapter=integer(row[1],0,200,'chapter'),fromVerse=integer(row[2],0,200,'range start'),toVerse=integer(row[3],0,200,'range end');
     if(toVerse<fromVerse || (chapter===0 && (fromVerse!==0 || toVerse!==0)))throw new Error('Invalid commentary range.');
-    record={kind,key:book+'.'+chapter+'.'+fromVerse+'-'+toVerse,book,chapter,fromVerse,toVerse,source:text(row[4],1024*1024,'commentary')};
+    const coordinate=book+'.'+chapter+'.'+fromVerse+'-'+toVerse;
+    const count=(commentaryCounts.get(coordinate)??0)+1;
+    commentaryCounts.set(coordinate,count);
+    record={kind,key:count===1?coordinate:coordinate+'#'+count,book,chapter,fromVerse,toVerse,source:text(row[4],1024*1024,'commentary')};
    }else{
     const word=text(row[0],512,'headword').trim();if(!word)throw new Error('Dictionary has an empty headword.');
     record={kind,key:word.normalize('NFKC').toLocaleLowerCase(),word,source:text(row[1],1024*1024,'definition')};
