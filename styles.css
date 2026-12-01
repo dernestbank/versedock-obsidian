@@ -1559,24 +1559,12 @@ body.is-mobile .versedock.vd-reader .vd-study-display-bar { flex-wrap: wrap; }
   text-underline-offset: 0.16em;
 }
 .versedock .vd-mark-wavy { text-decoration-style: wavy; }
-.versedock .vd-draw-mark[aria-pressed="true"] { color: var(--text-accent); background: var(--background-modifier-active-hover); }
 .versedock .vd-annotation-selection-status {
-  padding: .35em 1em;
-  color: var(--text-muted);
-  font-size: var(--font-ui-small);
-}
-.versedock .vd-annotation-selection-status:not(.is-drawing) {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
-  padding: 0;
   clip-path: inset(50%);
   overflow: hidden;
-}
-.versedock .vd-passage.is-drawing-annotation {
-  cursor: crosshair;
-  touch-action: none;
-  -webkit-touch-callout: none;
 }
 .vd-annotation-controls {
   display: grid;

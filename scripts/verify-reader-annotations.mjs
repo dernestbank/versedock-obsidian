@@ -26,12 +26,15 @@ async function phrasePoints(verse, phrase) {
 export async function createReaderAnnotations(page, scratch) {
   const reader = page.locator('.vd-reader:visible');
   const verse = reader.locator('[data-reference="John.3.16"]');
+  await verse.waitFor();
+  assert.equal(await reader.getByRole('button', {name:'Draw mark on Scripture'}).count(), 0);
   const points = await phrasePoints(verse, phrase);
   await page.mouse.move(points[0].x, points[0].y);
   await page.mouse.down();
   await page.mouse.move(points[1].x, points[1].y, {steps:12});
   await page.mouse.up();
   assert.equal(await page.evaluate(() => document.getSelection().toString()), phrase);
+  await reader.screenshot({path:path.join(scratch,'selected-phrase.png')});
   const mark = reader.getByRole('button', {name:markButton});
   // A selection handle or keyboard can move focus to the tools and dismiss the
   // native range before the Mark button ever receives pointerdown.
@@ -105,56 +108,9 @@ export async function createReaderAnnotations(page, scratch) {
   await reader.screenshot({path:path.join(scratch,'marked-reader.png')});
 }
 
-export async function verifyDrawnAnnotations(page, scratch) {
-  const reader = page.locator('.vd-reader:visible');
-  const pencil = reader.getByRole('button', {name:'Draw mark on Scripture'});
-  const editor = page.locator('.vd-annotation-editor:visible');
-  const input = await page.context().newCDPSession(page);
-  try {
-    await reader.evaluate(el => { el.style.maxWidth = '390px'; });
-    assert.ok(await reader.evaluate(el => el.clientWidth <= 390));
-    for (const [type, number, chosen] of [['pen',19,'the light'],['touch',20,'the light']]) {
-      const verse = reader.locator(`[data-reference="John.3.${number}"]`);
-      await pencil.click();
-      assert.equal(await pencil.getAttribute('aria-pressed'), 'true');
-      const [start, end] = await phrasePoints(verse, chosen);
-      if (type === 'pen') {
-        await input.send('Input.dispatchMouseEvent', {type:'mousePressed', pointerType:'pen', button:'left', buttons:1, ...start});
-        await input.send('Input.dispatchMouseEvent', {type:'mouseMoved', pointerType:'pen', buttons:1, ...end});
-        await input.send('Input.dispatchMouseEvent', {type:'mouseReleased', pointerType:'pen', button:'left', ...end});
-      } else {
-        await input.send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[start]});
-        await input.send('Input.dispatchTouchEvent', {type:'touchMove', touchPoints:[end]});
-        await input.send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
-      }
-      assert.equal(await editor.locator('blockquote').innerText(), chosen);
-      assert.equal(await pencil.getAttribute('aria-pressed'), 'false');
-      await editor.getByLabel('Mark style', {exact:true}).selectOption(type === 'pen' ? 'wavy' : 'underline');
-      if (type === 'pen') await editor.screenshot({path:path.join(scratch,'pen-annotation-editor.png')});
-      await editor.getByRole('button',{name:'Save mark'}).click();
-      assert.equal(await verse.locator('mark').innerText(), chosen);
-    }
-  } finally {
-    await reader.evaluate(el => { el.style.removeProperty('max-width'); });
-    await input.detach();
-  }
-  await page.evaluate(() => app.commands.executeCommandById('versedock:focus-toggle'));
-  await page.locator('.vd-reader[data-mode="focus"]:visible').waitFor();
-  await pencil.focus();
-  await page.keyboard.press('Enter');
-  assert.equal(await pencil.getAttribute('aria-pressed'), 'true');
-  await pencil.press('Escape');
-  assert.equal(await pencil.getAttribute('aria-pressed'), 'false');
-  assert.equal(await reader.getAttribute('data-mode'), 'focus');
-  await pencil.press('Escape');
-  await page.locator('.vd-reader:not([data-mode="focus"]):visible').waitFor();
-}
-
 export async function verifyRestartedAnnotations(page) {
   const reader = page.locator('.vd-reader:visible');
   await reader.locator('[data-reference="John.3.18"] .vd-mark-amber').waitFor();
-  assert.equal(await reader.locator('[data-reference="John.3.19"] .vd-mark-wavy').innerText(), 'the light');
-  assert.equal(await reader.locator('[data-reference="John.3.20"] .vd-mark-underline').innerText(), 'the light');
   const edited = reader.locator('[data-reference="John.3.16"] mark').filter({hasText:phrase});
   assert.equal(await edited.innerText(), phrase);
   assert.equal(await edited.getAttribute('title'), note);

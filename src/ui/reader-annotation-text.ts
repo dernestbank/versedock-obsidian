@@ -11,7 +11,7 @@ export function applyMarkAppearance(tag: HTMLElement, mark: Pick<ReaderAnnotatio
   tag.style.setProperty("--vd-mark-opacity", (mark.opacity ?? markOpacity(mark.style)) + "%");
 }
 
-export const SCRIPTURE_TEXT_SELECTOR = ".vd-verse-text[data-reference]";
+const SCRIPTURE_TEXT_SELECTOR = ".vd-verse-text[data-reference]";
 
 function scriptureNodes(element: HTMLElement): Text[] {
   const walker = element.ownerDocument.createTreeWalker(element, NodeFilter.SHOW_TEXT);
