@@ -73,7 +73,7 @@ Try **All words** or **Any words** when you remember several words in a differen
 
 ## Bookmark and revisit a passage
 
-Select verse **16** and use **Toggle bookmark verse** in the verse’s action bar. Open the Bible navigation dock and choose **Bookmarks** to return to it. **History** shows recent passages. **Highlights** lists whole-verse highlights and exact phrase marks, including editable notes. Follow the [annotation tutorial](annotations.md) for marking with a mouse, a finger or a compatible stylus.
+Select verse **16** and use **Toggle bookmark verse** in the verse’s action bar. Open the Bible navigation dock and choose **Bookmarks** to return to it. **History** shows recent passages. **Highlights** lists whole-verse highlights and exact phrase marks, including editable notes. Follow the [annotation tutorial](annotations.md) for marking with a mouse or the standard text-selection handles on a touch screen.
 
 ![Navigation dock with Bookmarks, Highlights and History beside the Reader](screenshots/navigation.png)
 

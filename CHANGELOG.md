@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Removed the Reader’s pencil tool. Select Scripture text and use the highlighter to create phrase annotations.
+
 ## 0.1.18 — Phrase marking and publisher imports
 
 - Keep the exact verse text selected when the native selection closes. Preview and save marker, straight underline or wavy underline with a preset or custom color and adjustable opacity. Use the pencil tool to drag across words with a finger or compatible stylus.

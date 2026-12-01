@@ -30,7 +30,7 @@ The worldwide stable distribution omits the full King James Version. WEB is the 
 
 ## Mark verses and phrases
 
-Select a verse number, Shift-click to extend a verse range, or select the exact words you want to mark. Choose the **highlighter** in the Reader toolbar. Pick **Marker**, **Underline**, or **Wavy underline**, then choose a color and opacity. On a touch screen, use the **pencil** tool and drag across the words with a finger or compatible stylus. In a commentary, dictionary or book, select the words and choose **Copy selection** or **Highlight selection**. [Illustrated annotation tutorial](docs/annotations.md)
+Select a verse number, Shift-click to extend a verse range, or select the exact words you want to mark. Choose the **highlighter** in the Reader toolbar. Pick **Marker**, **Underline**, or **Wavy underline**, then choose a color and opacity. On a touch screen, press and hold a word, adjust the selection handles, then tap the highlighter. In a commentary, dictionary or book, select the words and choose **Copy selection** or **Highlight selection**. [Illustrated annotation tutorial](docs/annotations.md)
 
 ## Additional resources
 

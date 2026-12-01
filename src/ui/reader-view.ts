@@ -42,7 +42,6 @@ export class ReaderView extends ItemView {
     this.registerDomEvent(document, "keydown", event => {
       if (!isFocusEscape(event) || this.plugin.settings.mode !== "focus"
         || this.app.workspace.getActiveViewOfType(ReaderView) !== this) return;
-      if (this.contentEl.querySelector(".vd-passage.is-drawing-annotation")) return;
       const active = document.activeElement as HTMLElement | null;
       const protectedOrigin = '.modal-container,[role="dialog"],input,textarea,select,[contenteditable="true"],.vd-type-popover,.vd-link-popover';
       // Obsidian can dismiss a dialog and restore Reader focus before this
@@ -294,11 +293,9 @@ export class ReaderView extends ItemView {
       new AnnotationModal(this.plugin, {id: crypto.randomUUID(), edition, parts, color: "amber", style: "highlight", note: ""}).open();
     };
     const markButton = iconButton(tools, "highlighter", "Mark selected text or verses");
-    const drawButton = iconButton(tools, "pencil", "Draw mark on Scripture", undefined, "vd-draw-mark");
-    drawButton.setAttribute("aria-pressed", "false");
     const annotationStatus = app.createDiv({ cls: "vd-annotation-selection-status", attr: { role: "status" } });
     annotationStatus.hidden = true;
-    markButton.disabled = drawButton.disabled = true;
+    markButton.disabled = true;
     const tagged = this.plugin.settings.bibleEdition === "kjv";
     if (tagged || this.plugin.settings.bibleEdition === "webp") {
       const study = app.createDiv({ cls: "vd-study-display-bar", attr: { "aria-label": "Scripture study display" } });
@@ -401,8 +398,8 @@ export class ReaderView extends ItemView {
     if (version !== this.renderId) return;
     const passage = article.createDiv({ cls: "vd-passage" });
     this.annotationTools = new AbortController();
-    bindReaderAnnotationTools(passage, markButton, drawButton, annotationStatus, openMark, this.annotationTools.signal);
-    markButton.disabled = drawButton.disabled = false;
+    bindReaderAnnotationTools(passage, markButton, annotationStatus, openMark, this.annotationTools.signal);
+    markButton.disabled = false;
     const chapterPrefix = ref.book.osis + "." + ref.chapter + ".";
     const marks = this.plugin.settings.annotations.filter(mark => !mark.resource && mark.edition === edition && mark.parts[0].ref.startsWith(chapterPrefix));
     for (const verse of chapter.verses) {
