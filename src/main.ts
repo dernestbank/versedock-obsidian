@@ -10,6 +10,7 @@ import { OfflineBibleLibrary, type BibleResource } from "./core/library";
 import { ImportedBibleResource } from "./core/imported-bible";
 import {installedModuleFootprint} from './core/module-installation';
 import { isLocalModuleId } from "./core/module-provenance";
+import { taggedWordSelection, type WordSelection } from "./core/word-study";
 import type { WordToken } from "./core/library";
 import { StrongsLexicon } from "./core/lexicon";
 import { InterlinearLibrary } from "./core/interlinear";
@@ -50,7 +51,7 @@ export default class SwordDockBiblePlugin extends Plugin implements SwordDockCon
   kjv!: OfflineBibleLibrary;
   lexicon!: StrongsLexicon;
   interlinear!: InterlinearLibrary;
-  selectedWord: { ref: PassageReference; token: WordToken; index: number } | null = null;
+  selectedWord: WordSelection | null = null;
   private importedBibles = new Map<string, BibleResource>();
   private importedBibleGenerations = new Map<string,string>();
   private readonly importedBibleLifetime=new AbortController();
@@ -59,7 +60,13 @@ export default class SwordDockBiblePlugin extends Plugin implements SwordDockCon
   get readerBible(): BibleResource { return this.importedBibles.get(this.settings.bibleEdition) ?? (this.settings.bibleEdition === "kjv" ? this.kjv : this.library); }
   availableBibleEditions(): Array<{id:string;title:string;ready:boolean}> {
     return [{id:"webp",title:"World English Bible",ready:!!this.library.metadata}, ...(this.kjv.metadata ? [{id:"kjv",title:"KJV · CrossWire tagged edition",ready:true}] : []),
-      ...this.modules.installed.filter(module=>module.kind==="bible").map(module=>({id:module.id,title:module.title+" · "+(isLocalModuleId(module.id)?"Local file":module.publisherUrl?"Publisher":"MySword")+" "+module.version,ready:true}))];
+      ...this.modules.installed.filter(module => module.kind === "bible").map(module => {
+        const source = isLocalModuleId(module.id) ? "Local file" : module.publisherUrl ? "Publisher" : "MySword";
+        const bible = this.importedBibleGenerations.get(module.id) === module.directory ? this.importedBibles.get(module.id) : null;
+        const title = module.id === "mysword-kjv" ? "KJV with Strong’s Numbers"
+          : bible?.metadata?.abbreviation === "KJVLite" && !bible.hasStrongs ? "KJVLite · No Strong’s tags" : module.title;
+        return { id: module.id, title: title + " · " + source + " " + module.version, ready: true };
+      })];
   }
   async getBibleResource(edition:string):Promise<BibleResource|null> {
     if(edition==="webp")return this.library;
@@ -144,7 +151,9 @@ export default class SwordDockBiblePlugin extends Plugin implements SwordDockCon
       if(edition==='webp'||edition==='kjv'){refresh();return;}
       void this.getBibleResource(edition).then(bible=>{
         if(revision!==this.moduleRefreshRevision||this.settings.bibleEdition!==edition)return;
-        if(!bible)throw Error('Selected Bible unavailable.');refresh();
+        if(!bible)throw Error('Selected Bible unavailable.');
+        if(this.selectedWord?.bible!==bible)this.selectedWord=null;
+        refresh();
       }).catch(()=>{
         if(revision!==this.moduleRefreshRevision||this.settings.bibleEdition!==edition)return;
         this.settings.bibleEdition='webp';this.selectedWord=null;refresh();void this.saveSettings();
@@ -289,12 +298,17 @@ export default class SwordDockBiblePlugin extends Plugin implements SwordDockCon
     this.pendingAnnotation = change.catch(() => {});
     return change;
   }
-  async setBibleEdition(edition: string): Promise<void> {
+  async setBibleEdition(edition: string, display?: "inline-strongs"): Promise<void> {
     const revision=++this.editionSelectionRevision;
     let bible: BibleResource|null;
     try {bible=await this.getBibleResource(edition);}catch(error){if(revision===this.editionSelectionRevision)new Notice(error instanceof Error?error.message:"Unable to load this Bible.");return;}
     if(revision!==this.editionSelectionRevision)return;
     if (!bible?.metadata) { new Notice("This Bible edition is unavailable. Recheck Module Library."); return; }
+    if (display === "inline-strongs") {
+      if (!bible.hasStrongs) { new Notice("This edition has no Strong’s tags."); return; }
+      this.settings.kjvDisplayMode = "word-study";
+      this.settings.kjvInlineStrongs = true;
+    }
     this.settings.bibleEdition = edition;
     this.selectedWord = null;
     this.listeners.forEach(listener => listener(this.currentRef));
@@ -308,12 +322,15 @@ export default class SwordDockBiblePlugin extends Plugin implements SwordDockCon
   }
   async setKjvInlineStrongs(enabled: boolean): Promise<void> {
     this.settings.kjvInlineStrongs = enabled;
+    if (enabled && this.readerBible.hasStrongs) this.settings.kjvDisplayMode = "word-study";
     this.listeners.forEach(listener => listener(this.currentRef));
     await this.saveSettings();
   }
   selectWord(ref: PassageReference, token: WordToken, index: number): void {
-    if (this.settings.bibleEdition !== "kjv" || this.settings.kjvDisplayMode !== "word-study" || !token.strongs?.length) return;
-    this.selectedWord = { ref, token, index };
+    if (this.settings.kjvDisplayMode !== "word-study") return;
+    const word = taggedWordSelection(this.readerBible, ref, token, index);
+    if (!word) return;
+    this.selectedWord = word;
     this.selectReference(ref);
   }
   clearSelectedWord(): void {
@@ -494,12 +511,12 @@ class SwordDockSettingsTab extends PluginSettingTab {
         dropdown.setValue(this.plugin.settings.bibleEdition).onChange(value => this.plugin.setBibleEdition(value));
       });
     new Setting(containerEl).setName("Scripture study display")
-      .setDesc("Read Scripture or open its labelled Berean companion. Tagged word study is available for an existing tagged KJV. Companion glosses follow Berean wording.")
+      .setDesc("Use Word study with tagged Bibles or open the Berean interlinear companion alongside any edition.")
       .addDropdown(dropdown => dropdown.addOption("reading", "Reading").addOption("word-study", "Word study").addOption("interlinear", "Berean interlinear companion")
         .setValue(this.plugin.settings.kjvDisplayMode)
         .onChange(async value => { await this.plugin.setKjvDisplayMode(restoredKjvDisplayMode(value)); }));
-    new Setting(containerEl).setName("Show KJV Strong’s identifiers")
-      .setDesc("Show the source’s H/G identifiers beside tagged words in Word study mode.")
+    new Setting(containerEl).setName("Show inline Strong’s numbers")
+      .setDesc("Show clickable Hebrew and Greek numbers in tagged Bibles. Turning this on opens Word study when available.")
       .addToggle(toggle => toggle.setValue(this.plugin.settings.kjvInlineStrongs)
         .onChange(value => this.plugin.setKjvInlineStrongs(value)));
     new Setting(containerEl).setName("Reset reading appearance")

@@ -101,8 +101,9 @@ describe('Reader opening lifetime',()=>{
 describe('Reader word focus after asynchronous rendering',()=>{
  it.each([false,true])('respects newer external focus: %s',async(moved)=>{
   const env=environment(),gate=deferred<ChapterData>(),ref=parseReference('John 3:16'),token={text:'loved',strongs:['G25']};
-  const plugin={currentRef:ref,settings:{...DEFAULT_SETTINGS,bibleEdition:'kjv'},selectedWord:{ref,token,index:0},
-   readerBible:{metadata:{title:'KJV',abbreviation:'KJV',books:[],license:'Public domain'},getChapter:()=>gate.promise},
+  const readerBible={edition:'kjv',hasStrongs:true,metadata:{title:'KJV',abbreviation:'KJV',books:[],license:'Public domain'},getChapter:()=>gate.promise};
+  const plugin={currentRef:ref,settings:{...DEFAULT_SETTINGS,bibleEdition:'kjv'},selectedWord:{ref,token,index:0,bible:readerBible},
+   readerBible,
    getStudyLinkAssignment:()=>({group:'unlinked',mode:'follow'}),canNavigateBack:()=>false,canNavigateForward:()=>false};
   const view=new ReaderView({} as WorkspaceLeaf,plugin as unknown as SwordDockController);
   const old=env.root.createDiv();old.dataset.chapter=ref.book.vpl+'.3';old.dataset.mode='classic';
@@ -118,7 +119,7 @@ describe('Reader word focus after asynchronous rendering',()=>{
 describe('companion focus after asynchronous loading',()=>{
  it.each(['unchanged','outside-before','outside-after','new-inside','disposed'] as const)('respects current focus: %s',async state=>{
   const env=environment(),gate=deferred<InterlinearVerse>(),ready=vi.fn();
-  const plugin={settings:{...DEFAULT_SETTINGS,interlinear:{...DEFAULT_SETTINGS.interlinear}},interlinear:{getVerse:()=>gate.promise},saveSettings:async()=>{}};
+  const plugin={readerBible:{metadata:{abbreviation:'WEB'}},settings:{...DEFAULT_SETTINGS,interlinear:{...DEFAULT_SETTINGS.interlinear}},interlinear:{getVerse:()=>gate.promise},saveSettings:async()=>{}};
   if(state==='outside-before')env.outside.focus();
   const panel=new InterlinearPanel(env.root as unknown as HTMLElement,plugin as unknown as SwordDockController,parseReference('John 3:16'),21,'next',ready);
   if(state==='outside-after')env.outside.focus();
@@ -136,7 +137,7 @@ describe('Reader position after companion readiness',()=>{
  it.each(['unchanged','scrolled','outside-focus','preferences'] as const)('aligns only the original unchanged context: %s',async state=>{
   const env=environment(),gate=deferred<InterlinearVerse>(),ref=parseReference('John 3:16');
   const plugin={currentRef:ref,settings:{...DEFAULT_SETTINGS,bibleEdition:'kjv',kjvDisplayMode:'interlinear',interlinear:{...DEFAULT_SETTINGS.interlinear}},selectedWord:null,
-   readerBible:{metadata:{title:'KJV',abbreviation:'KJV',books:[],license:'Fixture'},getChapter:async()=>({chapter:3,verses:[{verse:16,text:'KJV Scripture'}]})},
+   readerBible:{edition:'kjv',hasStrongs:true,metadata:{title:'KJV',abbreviation:'KJV',books:[],license:'Fixture'},getChapter:async()=>({chapter:3,verses:[{verse:16,text:'KJV Scripture'}]})},
    interlinear:{getVerse:()=>gate.promise},getStudyLinkAssignment:()=>({group:'unlinked',mode:'follow'}),canNavigateBack:()=>false,canNavigateForward:()=>false,saveSettings:async()=>{}};
   const view=new ReaderView({} as WorkspaceLeaf,plugin as unknown as SwordDockController);Object.assign(view,{contentEl:env.root});await view.render();
   const row=env.root.querySelector('.vd-verse.is-selected')!,scroll=Reflect.get(view,'scroll') as Element,before=row.scrollIntoView.mock.calls.length;

@@ -30,7 +30,7 @@ function dictionaryWorkspace(popout = false) {
   const listeners = new Set<() => void>();
   const plugin = {
     currentRef: parseReference('John 3:16'),
-    library: {}, kjv: {}, commentary: {}, lexicon: { metadata: {}, lookup: async () => null },
+    readerBible: {edition:"webp", hasStrongs:false}, library: {}, kjv: {}, commentary: {}, lexicon: { metadata: {}, lookup: async () => null },
     modules: { installed: [], subscribe: () => () => {} },
     subscribe(callback: () => void) {
       listeners.add(callback);

@@ -3,6 +3,7 @@ import { refLabel } from "../core/references";
 import { describeMorphology } from "../core/morphology";
 import { initialWordDetailsState, transitionWordDetails, type WordDetailsState, type WordDetailsTab, type WordSelection } from "../core/word-study";
 import { iconButton, textButton } from "./components";
+import { renderStudyAccess, taggedKjvAction } from "./word-study-access";
 import { renderWordStudy } from "./word-study-panel";
 import { renderWordOccurrences } from "./word-occurrences";
 
@@ -10,7 +11,7 @@ export interface WordDetailsContext {
   pin(word: WordSelection): void;
   clear(): void;
   openFull(word: WordSelection): void;
-  readTagged(): void;
+  readTagged(id: string): void;
 }
 
 /** Updates only the footer for hover/tab changes; it never navigates the Reader. */
@@ -25,6 +26,10 @@ export class ReaderWordDetails {
     this.render();
   }
   dispose(): void { this.version++; this.cancelSearch?.(); }
+  show(focus = true): void {
+    if (!this.state.expanded) this.change({ type: "toggle" });
+    if (focus) this.root.querySelector<HTMLElement>(".vd-instant-details-toggle")?.focus({ preventScroll: true });
+  }
   preview(word: WordSelection): void { this.change({ type: "preview", word }); }
   pin(word: WordSelection): void { this.change({ type: "pin", word }); }
   clear(): void {
@@ -41,6 +46,7 @@ export class ReaderWordDetails {
     this.cancelSearch?.(); this.cancelSearch = null;
     const root = this.root;
     root.empty();
+    root.scrollTop = 0;
     root.dataset.detailsTab = this.state.tab;
     const head = root.createDiv({ cls: "vd-reader-instant-details-header" });
     const toggle = textButton(head, "Instant Details", () => {
@@ -68,10 +74,10 @@ export class ReaderWordDetails {
     const body = root.createDiv({ cls: "vd-word-details-body", attr: { id: this.scope + "-word-body" } });
     body.hidden = !this.state.expanded;
     if (!word) {
-      body.createEl("p", { cls: "vd-subtle", text: "Preview tagged KJV words with the pointer. Click or press Enter to pin one here." });
-      textButton(body, "Read tagged KJV", () => {
-        if (this.context) this.context.readTagged(); else void this.plugin.setBibleEdition("kjv").then(() => this.plugin.openReader());
-      });
+      if (this.context || this.plugin.readerBible.hasStrongs) {
+        body.createEl("p", { cls: "vd-subtle", text: "Hover over a tagged word to preview it. Click, tap or press Enter to pin it here." });
+        if (this.context) taggedKjvAction(body, this.plugin, this.context.readTagged);
+      } else renderStudyAccess(body, this.plugin);
       return;
     }
     const tabs = body.createDiv({ cls: "vd-word-details-tabs", attr: { role: "tablist", "aria-label": "Word study tools" } });
@@ -99,7 +105,7 @@ export class ReaderWordDetails {
     const panel = body.createDiv({ cls: "vd-word-details-panel", attr: {
       role: "tabpanel", id: this.scope + "-word-panel", "aria-labelledby": this.scope + "-word-tab-" + this.state.tab
     } });
-    if (this.state.tab === "lexicon") renderWordStudy(panel, this.plugin, true, word, this.context?.openFull);
+    if (this.state.tab === "lexicon") renderWordStudy(panel, this.plugin, true, word, { openFull: this.context?.openFull });
     else if (this.state.tab === "occurrences") {
       const keys = word.token.strongs ?? [];
       const choose = panel.createDiv({ cls: "vd-word-key-selector" });
@@ -107,7 +113,7 @@ export class ReaderWordDetails {
       const loadKey = (key: string): void => {
         this.cancelSearch?.(); results.empty();
         for (const control of choose.querySelectorAll<HTMLButtonElement>("button")) control.setAttribute("aria-pressed", String(control.dataset.strongsKey === key));
-        this.cancelSearch = renderWordOccurrences(results, this.plugin, key);
+        this.cancelSearch = renderWordOccurrences(results, this.plugin, word.bible, key);
       };
       for (const key of keys) {
         const button = textButton(choose, key, () => loadKey(key)); button.dataset.strongsKey = key;
@@ -119,11 +125,13 @@ export class ReaderWordDetails {
     const grid = panel.createDiv({ cls: "vd-instant-word-grid" });
     const identity = grid.createDiv({ cls: "vd-instant-word-identity" });
     const morphology = grid.createDiv({ cls: "vd-instant-word-grammar" });
-    morphology.createEl("h4", { text: "Morphology" });
-    if (word.token.morphology?.length) for (const code of word.token.morphology) {
-      morphology.createEl("code", { text: code.replace(/^robinson:/, ""), attr: { title: code } });
-      morphology.createEl("p", { text: describeMorphology(code) ?? "Source code · readable expansion unavailable" });
-    } else morphology.createEl("p", { cls: "vd-subtle", text: "No morphology tag supplied." });
+    if (word.token.morphology?.length) {
+      morphology.createEl("h4", { text: "Morphology" });
+      for (const code of word.token.morphology) {
+        morphology.createEl("code", { text: code.replace(/^robinson:/, ""), attr: { title: code } });
+        morphology.createEl("p", { text: describeMorphology(code) ?? "Source code · readable expansion unavailable" });
+      }
+    }
     const definition = grid.createDiv({ cls: "vd-instant-word-definition" });
     definition.createEl("h4", { text: "Strong’s definition" });
     const meaning = definition.createEl("p", { text: "Loading offline dictionary…" });
@@ -134,10 +142,20 @@ export class ReaderWordDetails {
       const keys = word.token.strongs ?? [];
       const entry = keys[0] ? await this.plugin.lexicon.lookup(keys[0]) : null;
       if (version !== this.version || !panel.isConnected) return;
-      identity.createEl("strong", { text: entry?.lemma || word.token.lemmas?.join(" · ") || word.token.text });
+      identity.createEl("strong", { text: entry?.lemma || word.token.lemmas?.join(" · ") || word.token.text, attr: { dir: "auto" } });
+      if (!word.token.morphology?.length) {
+        if (entry?.pronunciation) {
+          morphology.createEl("h4", { text: "Pronunciation" });
+          morphology.createEl("p", { text: entry.pronunciation });
+          if (entry.partOfSpeech) morphology.createSpan({ cls: "vd-subtle", text: entry.partOfSpeech });
+        } else {
+          morphology.remove();
+          grid.addClass("vd-word-summary");
+        }
+      }
       if (entry?.transliteration) identity.createSpan({ text: entry.transliteration });
       identity.createSpan({ cls: "vd-instant-word-keys", text: keys.join(" · ") });
-      identity.createSpan({ cls: "vd-subtle", text: refLabel(word.ref) + " · KJV" });
+      identity.createSpan({ cls: "vd-subtle", text: refLabel(word.ref) + " · " + (word.bible.metadata?.abbreviation ?? word.bible.edition) });
       meaning.setText(entry?.text ?? "No dictionary entry is available for this source identifier.");
       if (keys.length > 1) definition.createSpan({ cls: "vd-subtle", text: "This phrase has " + keys.length + " source links. Open Lexicon for all entries." });
     } catch (error) {

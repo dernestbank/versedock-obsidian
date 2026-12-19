@@ -33,6 +33,7 @@ export interface LibraryStorageSummary { bytes: number; files: number; missing: 
 /** Public reading contract shared by bundled and independently installed editions. */
 export interface BibleResource {
   readonly edition:string;
+  readonly hasStrongs:boolean;
   readonly metadata:LibraryManifest|null;
   getChapterCount(book:BookInfo):number;
   getChapter(ref:PassageReference):Promise<ChapterData>;
@@ -52,6 +53,7 @@ export class OfflineBibleLibrary {
   constructor(app: App, pluginId: string, readonly edition: "webp" | "kjv" = "webp") {
     this.files = bundledLibraryFolder(app.vault.adapter, app.vault.configDir + "/plugins/" + pluginId, edition);
   }
+  get hasStrongs(): boolean { return this.edition === 'kjv' && !!this.manifest; }
   get metadata(): LibraryManifest | null { return this.manifest; }
   async initialize(): Promise<boolean> {
     const generation=++this.generation;

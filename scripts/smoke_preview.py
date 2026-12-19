@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 def validate_package(archive: Path) -> None:
     with ZipFile(archive) as zf:
         names = zf.namelist()
-        assert len(names) == len(set(names)) == 1442, "Unexpected or duplicate ZIP entries"
+        assert len(names) == len(set(names)) == 1446, "Unexpected or duplicate ZIP entries"
         assert zf.testzip() is None, "Corrupt ZIP entry"
         for entry in zf.infolist():
             name = PurePosixPath(entry.filename)
@@ -29,6 +29,8 @@ def validate_package(archive: Path) -> None:
 
         assert {"assets/sql-wasm.wasm", "assets/LICENSE-sql.js.txt",
                 "main.js", "styles.css", "manifest.json",
+                "docs/screenshots/inline-strongs.gif", "docs/screenshots/kjvlite-interlinear.png",
+                "docs/screenshots/strongs-isaiah.png", "docs/screenshots/greek-instant-details.png",
                 "library/webp/manifest.json"}.issubset(names)
         with TemporaryDirectory(prefix="sworddock-fresh-install-") as tmp:
             vault = Path(tmp) / "SwordDock Fresh Test"
@@ -167,6 +169,9 @@ def inspect_tagged_resources(library: Path) -> None:
         assert len(raw) == file["bytes"] and hashlib.sha256(raw).hexdigest() == file["sha256"]
         assert len(json.loads(raw)) == file["entries"]
     assert json.loads((lexicon / "G.json").read_text(encoding="utf-8"))["G25"]["lemma"] == "ἀγαπάω"
+    hebrew = json.loads((lexicon / "H.json").read_text(encoding="utf-8"))
+    assert hebrew["H6965"]["lemma"] == "קוּם" and hebrew["H6965"]["pronunciation"] == "koom"
+    assert "H8483" not in hebrew
 
 
 def inspect_interlinear(folder: Path) -> None:

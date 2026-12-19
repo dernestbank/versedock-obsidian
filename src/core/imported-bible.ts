@@ -13,18 +13,21 @@ export class ImportedBibleResource implements BibleResource {
  static async create(module:ReadingModule,storage:{bytes:number;files:number},verify:()=>Promise<void>,signal?:AbortSignal):Promise<ImportedBibleResource>{
   checkCancelled(signal);
   if(module.kind!=='bible')throw new Error('Selected resource is not a Bible.');
-  const chapters=new Map<string,ChapterData>();let count=0;
+  const chapters=new Map<string,ChapterData>();let count=0,hasStrongs=false;
   for(const entry of module.entries){
    checkCancelled(signal);
    const ref=entry.reference;if(!ref||!ref.verse||entry.source===undefined)throw new Error('Bible entry lacks source coordinates.');
    const key=ref.book+'.'+ref.chapter,chapter=chapters.get(key)??{chapter:ref.chapter,verses:[]};
-   chapter.verses.push(decodeImportedVerse(ref.verse,entry.source));chapters.set(key,chapter);
+   const verse=decodeImportedVerse(ref.verse,entry.source);
+   // Lite editions may carry the full edition's title and metadata.
+   hasStrongs ||= !!verse.tokens?.some(token=>token.strongs?.length);
+   chapter.verses.push(verse);chapters.set(key,chapter);
    if(++count%250===0)await new Promise<void>(resolve=>setTimeout(resolve,0));
   }
   checkCancelled(signal);
-  return new ImportedBibleResource(module,chapters,storage,verify);
+  return new ImportedBibleResource(module,chapters,storage,verify,hasStrongs);
  }
- private constructor(module:ReadingModule,private readonly chapters:Map<string,ChapterData>,private readonly storage:{bytes:number;files:number},private readonly verify:()=>Promise<void>){
+ private constructor(module:ReadingModule,private readonly chapters:Map<string,ChapterData>,private readonly storage:{bytes:number;files:number},private readonly verify:()=>Promise<void>,readonly hasStrongs:boolean){
   this.edition=module.id;
   const books=BOOKS.map((book,index)=>({code:book.vpl,chapters:this.getChapterCount(book),verses:[...this.chapters].filter(([key])=>key.startsWith((index+1)+'.')).reduce((n,[,chapter])=>n+chapter.verses.length,0),bytes:0,sha256:module.sourceSha256})).filter(book=>book.chapters>0);
   this.metadata={id:module.id,abbreviation:module.metadata?.abbreviation||module.title,title:module.title,edition:'MySword '+module.version,language:module.metadata?.language,rightToLeft:module.metadata?.rightToLeft,license:'See source notice',licenseNotice:moduleSourceNotice(module),source:module.provenance?moduleOrigin(module):'Publisher MySword module',sourcePage:module.sourcePage,sourceSha256:module.sourceSha256,verseCount:module.entries.length,books};

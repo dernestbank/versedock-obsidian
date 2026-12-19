@@ -14,11 +14,11 @@ Click marked text in Reading mode to edit its color, style, opacity or note. Cho
 
 SwordDock stores annotations in this vault’s plugin settings. Each is attached to the edition and the selected occurrence of the quoted words. If a replacement module changes the text at that position, you can still read the original quotation and note in **Highlights**. The Reader also retains whole-passage highlights created with its **More actions** menu.
 
-## Mark with a finger or stylus
+## Mark on a touch screen
 
-On a touch screen, tap the pencil in the Reader toolbar (**Draw mark on Scripture**). Drag across the words and lift your finger or compatible stylus. Review the selected phrase, choose its appearance and save. The mark follows the words when text size or line wrapping changes. Tap the pencil again to exit drawing mode.
+Press and hold a word, then drag the selection handles to cover the phrase you want. Tap the highlighter in the Reader toolbar. Confirm the quotation, choose the mark’s appearance, then tap **Save mark**.
 
-![Phrase marking walkthrough showing a stylus-selected excerpt, appearance controls and saved marks in the Reader](screenshots/phrase-marking.gif)
+![Phrase marking walkthrough showing selected words, appearance controls and saved marks in the Reader](screenshots/phrase-marking.gif)
 
 ## Mark a commentary or another resource
 

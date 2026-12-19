@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.19 — Instant Details and inline Strong’s dictionary
+
+- Open the Berean interlinear beneath any installed Bible. Instant Details explains how to use KJVLite and offers a reviewed in-app download of the tagged KJV.
+- Turn on **Strong’s** for inline dictionary links. Pin a word for a preview, open a number for its definition, and search the selected edition for matching verses. Hebrew entries now include original headwords, transliteration and pronunciation.
+- Removed the Reader’s pencil tool. Existing marks remain visible and editable. Select Scripture text and use the highlighter to create new phrase annotations.
+
 ## 0.1.18 — Phrase marking and publisher imports
 
 - Keep the exact verse text selected when the native selection closes. Preview and save marker, straight underline or wavy underline with a preset or custom color and adjustable opacity. Use the pencil tool to drag across words with a finger or compatible stylus.

@@ -1,14 +1,16 @@
 import type { SwordDockController } from "../controller";
+import type { BibleResource } from "../core/library";
 import { textButton } from "./components";
 
 /** Source-tagged verse results with an exact total and bounded, reversible pages. */
-export function renderWordOccurrences(parent: HTMLElement, plugin: SwordDockController, key: string): () => void {
+export function renderWordOccurrences(parent: HTMLElement, plugin: SwordDockController, bible: BibleResource, key: string, onNavigate?: () => void): () => void {
+  const label = bible.metadata?.abbreviation ?? bible.edition;
   const status = parent.createEl("p", { cls: "vd-subtle", attr: { role: "status", "aria-live": "polite" } });
   const controls = parent.createDiv({ cls: "vd-action-row vd-occurrence-pages" });
   const previous = textButton(controls, "Previous results", () => { if (!loading) void load(Math.max(0, offset - size)); });
   const next = textButton(controls, "Next results", () => { if (!loading) void load(offset + size); });
   const results = parent.createDiv({ cls: "vd-word-occurrences" });
-  parent.createEl("p", { cls: "vd-word-credit vd-subtle", text: "Counts matching displayed tagged verses in this KJV edition. Repeated tags within a verse count once; verse numbering remains source-specific." });
+  parent.createEl("p", { cls: "vd-word-credit vd-subtle", text: "Counts matching verses in " + label + ". Repeated tags in a verse count once." });
   let offset = 0, version = 0, loading = false;
   const size = 25;
   let active: AbortController | null = null;
@@ -18,25 +20,27 @@ export function renderWordOccurrences(parent: HTMLElement, plugin: SwordDockCont
     active?.abort(); active = new AbortController();
     loading = true;
     previous.setAttribute("aria-disabled", "true"); next.setAttribute("aria-disabled", "true");
-    status.setText("Searching " + key + " in tagged KJV…");
+    status.setText("Searching " + key + " in " + label + "…");
     results.setAttribute("aria-busy", "true");
     try {
-      const page = await plugin.kjv.findStrongs(key, size, active.signal, start);
+      const page = await bible.findStrongs(key, size, active.signal, start);
       if (current !== version || !results.isConnected) return;
       offset = page.offset;
-      status.setText(key + " · " + page.total + " KJV tagged verses" + (page.results.length ? " · " + (offset + 1) + "–" + (offset + page.results.length) : ""));
+      status.setText(key + " · " + page.total + " tagged " + (page.total === 1 ? "verse" : "verses") + " in " + label + (page.results.length ? " · " + (offset + 1) + "–" + (offset + page.results.length) : ""));
       results.empty();
       for (const result of page.results) {
         const row = results.createDiv({ cls: "vd-word-occurrence" });
         textButton(row, result.label, () => {
-          void plugin.setBibleEdition("kjv").then(() => {
+          void plugin.setBibleEdition(bible.edition).then(() => {
+            if (plugin.settings.bibleEdition !== bible.edition) return;
+            onNavigate?.();
             plugin.selectReference({ book: result.book, chapter: result.chapter, verse: result.verse });
             void plugin.openReader();
           });
         });
         row.createEl("p", { text: result.text });
       }
-      if (!page.total) results.createEl("p", { text: "No displayed KJV words carry this source tag." });
+      if (!page.total) results.createEl("p", { text: "No displayed words in " + label + " carry this source tag." });
       previous.disabled = offset === 0;
       next.disabled = !page.truncated;
       if (document.activeElement === document.body) {

@@ -312,7 +312,7 @@ export class LibraryView extends ItemView {
         "CrossWire 3.1 · 66 books · 31,102 verses · Strong’s tags, source morphology and red-letter markup. Source KJV coordinates are preserved, including Romans 16:26–27. Distribution: GPL; CrossWire’s full permission and Crown base-text notice are in library/kjv/SOURCE-LICENSE.md.",
         () => { void this.plugin.setBibleEdition("kjv").then(() => this.plugin.openReader()); }, "Read KJV"],
       ["LEX", "Strong’s Greek & Hebrew Dictionaries", !!this.plugin.lexicon.metadata,
-        "James Strong, 1890 · Public domain · CrossWire Greek 2.0 / Hebrew 1.2. 5,489 Greek and 8,673 Hebrew entries. Select tagged KJV words for definitions and source-linked occurrences. Numeric gaps in the source remain gaps.",
+        "James Strong, 1890 · Public domain · CrossWire Greek 2.0 / Hebrew 1.2. 5,489 Greek and 8,673 Hebrew entries. Select tagged words for definitions and occurrences in that edition. Hebrew headwords via Open Scriptures. Numeric gaps in the source remain gaps.",
         () => { void this.plugin.openInspector("lexicon"); }, "Open Word Study"]
     ] as const) {
       if (abbreviation === "KJV" && !ready) continue;

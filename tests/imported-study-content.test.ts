@@ -72,3 +72,22 @@ describe('installed study content',()=>{
   await expect(bible.getPassage(parseReference('John 3:16-18'))).rejects.toThrow(/complete/);
  });
 });
+
+describe('Reader word study capabilities', () => {
+ it('checks the actual words even when Lite and tagged metadata claim the same features', async () => {
+  const module = await prepareStudyContent(records, source);
+  const lite = {...module, metadata: {...metadata, abbreviation: 'KJVLite'}, entries: module.entries.slice(1)};
+  const make = (data: typeof module) => ImportedBibleResource.create(data, {bytes: 1, files: 1}, async () => {});
+  expect((await make(lite)).hasStrongs).toBe(false);
+  const tagged = await make({...module, metadata: {...metadata, strongs: false}});
+  expect(tagged.hasStrongs).toBe(true);
+  expect((await tagged.findStrongs('G25')).total).toBe(1);
+ });
+ it('keeps each Isaiah tag with its own word, excluding notes', () => {
+  const verse = decodeImportedVerse(1, 'Arise<WH6965>, shine<WH215>.<RF>Light<WH216><Rf>');
+  expect(verse.tokens?.filter(t => t.strongs)).toEqual([
+   {text:'Arise', strongs:['H6965']}, {text:'shine', strongs:['H215']}
+  ]);
+  expect(verse.text).toBe('Arise, shine.');
+ });
+});

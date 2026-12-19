@@ -1,5 +1,6 @@
 import { Modal, Notice } from 'obsidian';
 import type { SwordDockController } from '../controller';
+import { readingSource } from '../core/reading-catalogue';
 import { DiscoveryIndex } from '../core/discovery-index';
 import {
   COLLECTIONS,
@@ -65,6 +66,19 @@ class ArchiveChoice extends Modal {
   }
 }
 export class DiscoveryWizard extends Modal {
+  // Enter the same review and install flow without contacting unrelated publishers.
+  static reviewTaggedKjv(plugin: SwordDockController, open: (id: string) => void): void {
+    const source = readingSource('mysword-kjv')!;
+    const wizard = new DiscoveryWizard(plugin, 'bible');
+    const entry: DiscoveryEntry = {
+      collection: 'bibles', title: source.title, author: '', language: 'English', kind: 'bible',
+      url: source.url, page: source.sourcePage, size: source.compressedBytes,
+    };
+    wizard.selected.set(entryKey(entry), entry);
+    wizard.openTagged = open;
+    wizard.open();
+  }
+  private openTagged?: (id: string) => void;
   private readonly index: DiscoveryIndex;
   private readonly life = new AbortController();
   private selected = new Map<string, DiscoveryEntry>();
@@ -94,6 +108,7 @@ export class DiscoveryWizard extends Modal {
   onOpen() {
     this.modalEl.addClass('vd-discovery-modal');
     this.setTitle('Discover modules');
+    if (this.openTagged) { this.review(); return; }
     this.browse();
     void this.refresh(false);
   }
@@ -222,6 +237,7 @@ export class DiscoveryWizard extends Modal {
     const m = this.plugin.modules.installed.find((m) => m.id === id);
     if (!m) return;
     this.close();
+    if (this.openTagged) { this.openTagged(id); return; }
     if (m.kind === 'bible') void this.plugin.setBibleEdition(id).then(() => this.plugin.openReader());
     else void this.plugin.openResources(id);
   }
@@ -309,7 +325,8 @@ export class DiscoveryWizard extends Modal {
         attr: { href: e.page, target: '_blank', rel: 'noreferrer' },
       });
     }
-    textButton(root, 'Back', () => this.browse());
+    if (this.openTagged) textButton(root, 'Cancel', () => this.close());
+    else textButton(root, 'Back', () => this.browse());
     textButton(root, 'Install selected', () => this.start(), 'mod-cta');
   }
   private start() {
@@ -460,10 +477,10 @@ export class DiscoveryWizard extends Modal {
       if (this.jobs.every((job) => job.state !== 'active' && job.state !== 'queued'))
         for (const id of j.ids) {
           const m = this.plugin.modules.installed.find((m) => m.id === id);
-          if (m) textButton(row, 'Open ' + m.title, () => this.openModule(id));
+          if (m) textButton(row, this.openTagged ? 'Open tagged KJV' : 'Open ' + m.title, () => this.openModule(id));
         }
     }
-    if (this.jobs.every((j) => j.state !== 'active' && j.state !== 'queued'))
+    if (!this.openTagged && this.jobs.every((j) => j.state !== 'active' && j.state !== 'queued'))
       textButton(this.jobList, 'Back to discovery', () => {
         this.selected.clear();
         this.browse();

@@ -32,7 +32,9 @@ export function renderStrongsLookup(parent: HTMLElement, plugin: SwordDockContro
       if (!result.isConnected || request !== revision) return;
       result.empty();
       result.createEl("h4", { text: key + (entry?.lemma ? " · " + entry.lemma : "") });
-      if (entry?.transliteration) result.createEl("p", { cls: "vd-subtle", text: entry.transliteration });
+      if (entry?.transliteration) result.createEl("p", { cls: "vd-subtle", text: [
+        entry.transliteration, entry.pronunciation && "Pronounced " + entry.pronunciation, entry.partOfSpeech
+      ].filter(Boolean).join(" · ") });
       const definition = result.createEl("p", { text: entry?.text ?? "No entry is available for this identifier." });
       if (entry) strongsAnnotations(definition, plugin, key);
     } catch {

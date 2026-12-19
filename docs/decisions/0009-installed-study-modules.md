@@ -17,16 +17,17 @@ coverage remain explicit. A requested verse range with an internal gap fails.
 
 Bible rendering interprets known source formatting and postfix lexical markers.
 Added-word and red-letter switches are independent, including overlapping source
-markers. Balanced notes/headings are excluded from Scripture text; an unclosed
-annotation fails preparation. Unsupported markers remain visible. The source KJV
+markers. Balanced notes and headings are excluded from Scripture text. An ambiguous
+annotation now preserves the entire verse as source text. Unsupported markers remain visible. The source KJV
 contains 175 unsupported marker diagnostics plus three overlapping-style pairs;
 the full corpus is checked rather than assuming well-nested XML. Publisher regex
 rules and CSS are retained as inert metadata and never evaluated.
 
-The imported source keeps its own identity. In particular its lexical tags must
-not be presented as CrossWire original-word alignment. Interactive word details
-currently remain scoped to the bundled tagged KJV; original-language interlinear
-work is a separate gate. Source notices and actual book coverage replace any
+The imported source keeps its own identity. The Reader and Comparison use
+decoded word tags to determine study support. KJVLite and KJV can share a
+publisher title even though only KJV has lexical markers. A selected word carries
+its Bible through dictionary and occurrence lookups. The separate Berean
+companion follows the passage reference and keeps its own glosses. Source notices and actual book coverage replace any
 hard-coded public-domain/66-book claims on imported Reader surfaces.
 
 Installed commentary matches every overlapping source range and retains book and

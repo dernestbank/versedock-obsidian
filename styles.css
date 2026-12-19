@@ -280,7 +280,19 @@ body.is-mobile .versedock .vd-icon-button { min-width: 44px; min-height: 44px; }
 .versedock .vd-word-identity { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; }
 .versedock .vd-word-identity > strong, .versedock .vd-word-form { font-size: 19px; }
 .versedock .vd-word-morphology { overflow-wrap: anywhere; color: var(--text-muted); }
-.versedock .vd-word-definition h4 { margin: 10px 0 5px; }
+.versedock .vd-lexical-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px;
+  margin-block: 10px; padding-block: 10px; border-block: 1px solid var(--background-modifier-border);
+}
+.versedock .vd-lexical-head > * { display: grid; gap: 4px; margin: 0; font-size: 14px; }
+.versedock .vd-lexical-head .vd-subtle, .versedock .vd-lexical-head h4 span { font-size: 11px; color: var(--text-muted); }
+.versedock .vd-lexical-head .vd-lexical-form { font-size: 24px; line-height: 1.35; }
+.versedock .vd-word-study .vd-word-credit { font-size: 11px; }
+.versedock.vd-word-study-modal .vd-word-definition p { font-size: 15px; line-height: 1.65; }
+.versedock.vd-word-study-modal > .vd-action-row { justify-content: flex-end; }
+.versedock.vd-word-study-modal .vd-word-study .vd-word-identity { margin-top: 8px; }
+.versedock.vd-word-study-modal .vd-word-occurrences { max-height: 32vh; }
+.versedock .vd-instant-word-grid.vd-word-summary { grid-template-columns: minmax(90px, .65fr) minmax(0, 2fr); }
 .versedock .vd-word-study p { font-size: 13px; line-height: 1.6; }
 .versedock .vd-word-entries { display: grid; gap: 10px; }
 .versedock .vd-word-definition { min-width: 0; overflow-wrap: anywhere; }
@@ -352,7 +364,7 @@ body.is-mobile .versedock .vd-icon-button { min-width: 44px; min-height: 44px; }
 .versedock .vd-instant-word-grid h4 { margin: 0 0 5px; font-size: 11px; font-weight: 600; color: var(--text-muted); }
 .versedock .vd-instant-word-grid p { margin: 3px 0; font-size: 12px; line-height: 1.5; }
 .versedock .vd-instant-word-identity { display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
-.versedock .vd-instant-word-identity > strong { font-family: var(--vd-reading-serif); font-size: 21px; font-weight: 500; line-height: 1.25; }
+.versedock .vd-instant-word-identity > strong { align-self: flex-start; font-family: var(--vd-reading-serif); font-size: 21px; font-weight: 500; line-height: 1.25; }
 .versedock .vd-instant-word-keys { color: var(--text-accent); }
 .versedock .vd-instant-word-grammar code { font-size: 11px; overflow-wrap: anywhere; }
 .versedock .vd-instant-word-definition > p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -370,6 +382,9 @@ body.is-mobile .versedock .vd-icon-button { min-width: 44px; min-height: 44px; }
   .versedock .vd-instant-word-grid { grid-template-columns: minmax(90px, 1fr) minmax(0, 1.5fr); gap: 10px; }
   .versedock .vd-instant-word-grid .vd-instant-word-definition { grid-column: 1 / -1; padding: 8px 0 0; border-inline-start: 0; border-top: 1px solid var(--vd-border); }
   .versedock .vd-instant-word-grid > div + div { padding-inline-start: 10px; }
+  .versedock .vd-instant-word-grid.vd-word-summary .vd-instant-word-definition {
+    grid-column: auto; border: 0; border-inline-start: 1px solid var(--vd-border); padding: 0 0 0 10px;
+  }
 }
 @container vd-word-details (max-width: 360px) {
   .versedock .vd-word-details-tabs { gap: 12px; }
@@ -1334,14 +1349,23 @@ body.is-mobile .versedock .vd-kjv-display-selector select { min-height: 44px; }
   .versedock .vd-catalogue-filters select { flex: 1 1 100%; }
 }
 
+.versedock .vd-numbered-word { white-space: nowrap; }
 .versedock .vd-inline-strongs {
-  color: var(--text-accent);
-  font-family: var(--font-interface);
-  font-size: 0.58em;
-  font-style: normal;
-  margin-inline-start: 0.15em;
-  padding-inline-end: 0.15em;
+  unicode-bidi: isolate;
+  white-space: normal;
+  user-select: none;
+  -webkit-user-select: none;
 }
+.versedock .vd-inline-strongs button {
+  display: inline; height: auto; min-height: 0; padding: 0 .12em;
+  margin-inline-start: .2em; border: 0; box-shadow: none; background: transparent;
+  color: var(--text-accent); color: color-mix(in srgb, var(--text-accent) 76%, var(--text-normal));
+  font-family: var(--font-interface); font-size: max(12px, .8em); line-height: inherit; font-weight: 500;
+  text-decoration: underline; text-underline-offset: .15em; cursor: pointer;
+}
+.versedock .vd-inline-strongs button:hover { background: var(--background-modifier-hover); }
+.versedock .vd-inline-strongs button:focus-visible { outline: 2px solid var(--interactive-accent); }
+
 .versedock .vd-strongs-toggle[aria-pressed="true"] {
   background: var(--background-modifier-active-hover);
   color: var(--text-accent);
@@ -1391,11 +1415,11 @@ body.is-mobile .versedock .vd-kjv-display-selector select { min-height: 44px; }
 .versedock.vd-reader .vd-toolbar-nav .vd-text-button { min-width:28px; padding-inline:6px; }
 .versedock.vd-reader .vd-breadcrumb-book { overflow:hidden; text-overflow:ellipsis; min-width:0; }
 .versedock.vd-reader .vd-toolbar .vd-version-selector { min-width:48px; padding-inline:8px; }
-.versedock .vd-study-display-bar { display:flex; flex:none; align-items:center; gap:10px; min-height:40px; padding:5px 12px; border-bottom:1px solid var(--vd-border); background:var(--background-primary); }
+.versedock .vd-study-display-bar { display:flex; flex:none; flex-wrap:wrap; align-items:center; gap:10px; min-height:40px; padding:5px 12px; border-bottom:1px solid var(--vd-border); background:var(--background-primary); }
 .versedock .vd-study-display-modes { display:flex; gap:2px; background:var(--background-secondary); border:1px solid var(--vd-border); border-radius:var(--radius-m); padding:2px; }
 .versedock .vd-study-mode.vd-text-button { min-height:26px; padding:3px 10px; font-size:11px; }
 .versedock .vd-study-mode[aria-pressed="true"] { background:var(--background-modifier-active-hover); color:var(--text-accent); }
-.versedock .vd-study-display-bar .vd-strongs-toggle { min-height:28px; padding:3px 8px; font-size:11px; }
+.versedock .vd-study-display-bar > .vd-text-button { min-height:28px; padding:3px 8px; font-size:11px; }
 .versedock .vd-study-display-bar .vd-icon-button { min-width:28px; min-height:28px; margin-inline-start:auto; }
 @container sworddock-reader (max-width:900px) {
   .versedock.vd-reader .vd-history-actions { display:none; }
@@ -1538,7 +1562,7 @@ body.is-mobile .versedock.vd-reader select {
 body.is-mobile .versedock.vd-reader .vd-toolbar { flex-wrap: wrap; }
 body.is-mobile .versedock.vd-reader .vd-toolbar-nav { flex: 1 1 auto; }
 body.is-mobile .versedock.vd-reader .vd-toolbar-actions { margin-inline-start: auto; }
-body.is-mobile .versedock.vd-reader .vd-study-display-bar { flex-wrap: wrap; }
+body.is-mobile .versedock .vd-inline-strongs button { padding: .12em .18em; }
 
 .versedock .vd-verse-text { user-select: text; -webkit-user-select: text; }
 .versedock .vd-annotation { color: inherit; background: transparent; cursor: pointer; }
@@ -1559,24 +1583,12 @@ body.is-mobile .versedock.vd-reader .vd-study-display-bar { flex-wrap: wrap; }
   text-underline-offset: 0.16em;
 }
 .versedock .vd-mark-wavy { text-decoration-style: wavy; }
-.versedock .vd-draw-mark[aria-pressed="true"] { color: var(--text-accent); background: var(--background-modifier-active-hover); }
 .versedock .vd-annotation-selection-status {
-  padding: .35em 1em;
-  color: var(--text-muted);
-  font-size: var(--font-ui-small);
-}
-.versedock .vd-annotation-selection-status:not(.is-drawing) {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
-  padding: 0;
   clip-path: inset(50%);
   overflow: hidden;
-}
-.versedock .vd-passage.is-drawing-annotation {
-  cursor: crosshair;
-  touch-action: none;
-  -webkit-touch-callout: none;
 }
 .vd-annotation-controls {
   display: grid;

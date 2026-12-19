@@ -1,12 +1,13 @@
 # Reading and studying with SwordDock Bible
 
-This walkthrough uses John 3 in the bundled World English Bible (WEB). The screenshots and animations come from a disposable Obsidian vault. Open Obsidian’s command palette and search for the **SwordDock Bible** command named in each exercise.
+Start with John 3 in the bundled World English Bible (WEB). The optional Strong’s exercise uses Isaiah 60 in a separately installed KJV. The screenshots and animations come from a disposable Obsidian vault. Open Obsidian’s command palette and search for the **SwordDock Bible** command named in each exercise.
 
 | Familiar task | Follow the walkthrough |
 | --- | --- |
 | Set up SwordDock in a vault | [Install and enable](#install-and-enable) |
 | Read a passage and navigate the Bible | [Find a passage](#find-a-passage), [Set up the Reader](#set-up-the-reader) |
 | Study Scripture with commentary, cross-references and dictionaries | [Use the Inspector](#use-the-inspector), [Study a word](#study-a-word) |
+| Open Strong’s numbers beside KJV words | [Use inline Strong’s numbers](#use-inline-strongs-numbers) |
 | Compare editions side by side | [Compare Bible editions](#compare-bible-editions) |
 | Search for Scripture | [Search the text](#search-the-text) |
 | Save a passage or take a study note | [Bookmark and revisit a passage](#bookmark-and-revisit-a-passage), [Insert a passage into a note](#insert-a-passage-into-a-note) |
@@ -55,7 +56,26 @@ Select **ἠγάπησεν** (“loved”). Its detail panel identifies the verb
 
 For colored highlights, underlines and notes on selected words, see the [annotation guide](annotations.md).
 
-For a previously installed tagged KJV, **Word study** exposes the edition’s own tagged words. Select a word to pin it, then use **Word**, **Lexicon** and **Occurrences** in Instant Details. The WEB interlinear exercise uses the independent Berean companion.
+## Use inline Strong’s numbers
+
+Open **Isaiah 60:1**. The edition button shows which Bible is open. Choose **Interlinear** to see Hebrew cards beneath the verse in any edition, including **KJVLite**. On a narrow screen, scroll inside the companion to see the definition after selecting a card.
+
+![KJVLite with the Berean Hebrew cards for Isaiah 60:1 below the passage](screenshots/kjvlite-interlinear.png)
+
+**KJVLite** and **WEB** have no Strong’s word tags. The Strong’s dictionaries are already installed. To see a number next to each tagged word, use the separate **KJV with Strong’s Numbers** edition.
+
+1. In **Reading**, click **Strong’s** or expand **Instant Details +** at the bottom. If the tagged KJV is already installed, choose **Open tagged KJV**.
+2. Otherwise, select **Review tagged KJV**. Review the MySword publisher and download size. Choose **Install selected** to download it to this vault, then **Open tagged KJV**. Your verse stays selected. You can switch back to KJVLite at any time. Marks stay with the edition where you made them.
+3. In a tagged edition, **Strong’s** toggles the numbers. Turning it on opens **Word study**. Hover over **Arise** to preview it. Click or tap the word to pin its definition in **Instant Details**. Use **Unpin word** to resume previews.
+4. Choose **H6965** beside **Arise**. The popup shows the Hebrew headword, transliteration, pronunciation and full Strong’s entry. Select definition text to copy or highlight it. Closing the popup keeps your pinned word.
+
+![The Reader displays inline numbers, pins Arise and opens the H6965 dictionary entry](screenshots/inline-strongs.gif)
+
+In **Instant Details**, **Word** gives a short preview. **Lexicon** shows full definitions for all numbers attached to a word. **Occurrences** counts matching verses in that edition, once per verse. Select a result to open it. Use the left and right arrow keys to move between words and numbers, then Enter to open one.
+
+Try **John 3:16** and choose **G25** beside **loved** for the Greek entry. The Reader uses the Bible’s own tags. The **Display** options inside **Interlinear** affect only the companion cards.
+
+![G25 pinned in a narrow Reader showing John 3:16](screenshots/greek-instant-details.png)
 
 ## Compare Bible editions
 
@@ -73,7 +93,7 @@ Try **All words** or **Any words** when you remember several words in a differen
 
 ## Bookmark and revisit a passage
 
-Select verse **16** and use **Toggle bookmark verse** in the verse’s action bar. Open the Bible navigation dock and choose **Bookmarks** to return to it. **History** shows recent passages. **Highlights** lists whole-verse highlights and exact phrase marks, including editable notes. Follow the [annotation tutorial](annotations.md) for marking with a mouse, a finger or a compatible stylus.
+Select verse **16** and use **Toggle bookmark verse** in the verse’s action bar. Open the Bible navigation dock and choose **Bookmarks** to return to it. **History** shows recent passages. **Highlights** lists whole-verse highlights and exact phrase marks, including editable notes. Follow the [annotation tutorial](annotations.md) for marking with a mouse or the standard text-selection handles on a touch screen.
 
 ![Navigation dock with Bookmarks, Highlights and History beside the Reader](screenshots/navigation.png)
 
