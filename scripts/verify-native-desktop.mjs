@@ -233,6 +233,9 @@ await runDesktop(async page => {
   if (process.env.SWORDDOCK_TEST_INSPECTOR) {
     const { verifyStudyInspector } = await import('./verify-study-inspector.mjs');
     await verifyStudyInspector(page);
+    const { verifyReaderStudy } = await import('./verify-reader-study.mjs');
+    await verifyReaderStudy(page);
+    result.importedWordStudy = true;
   }
 });
 console.log(JSON.stringify(result, null, 2));

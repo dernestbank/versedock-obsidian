@@ -1,3 +1,4 @@
+import { renderStudyAccess } from "./word-study-access";
 import { renderStrongsLookup } from "./strongs-lookup";
 import { ItemView, Notice, type ViewStateResult, type WorkspaceLeaf } from "obsidian";
 import type { SwordDockController } from "../controller";
@@ -272,7 +273,6 @@ export class ResourcesView extends ItemView {
       this.dictionaryQueries[resourceId] = query;
       this.app.workspace.requestSaveLayout();
     }, resourceId);
-    if (!selected) parent.createEl("p", { cls: "vd-subtle", text: "Select a tagged word in the KJV Reader, or enter an identifier directly." });
-    textButton(parent, "Open tagged KJV", () => { void this.plugin.setBibleEdition("kjv").then(() => this.plugin.openReader()); }, "vd-study-card-link");
+    if (!selected) renderStudyAccess(parent, this.plugin);
   }
 }

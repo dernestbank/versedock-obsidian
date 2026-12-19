@@ -89,3 +89,26 @@ describe('imported Bible integrity generation binding',()=>{
   expect(displayed?.metadata?.abbreviation).toBe('GEN1');
  });
 });
+
+describe('Instant Details in downloaded Bibles', () => {
+ it('pins a source word, then drops it on display or edition change', async () => {
+  const app = plugin();
+  const info = {id:'mysword-kjv',kind:'bible',directory:'active',bytes:100};
+  app.modules = {installed:[info],load:async () => decodingModule('Love<WG25>')} as unknown as ReadingInstallService;
+  app.saveSettings = vi.fn(async()=>{});
+  await app.setBibleEdition(info.id);
+  const word = {text:'Love',strongs:['G25']};
+  app.selectWord(app.currentRef,word,0);
+  expect(app.selectedWord?.bible).toBe(app.readerBible);
+  await app.setKjvDisplayMode('interlinear');
+  expect(app.selectedWord).toBeNull();
+  app.selectWord(app.currentRef,word,0);
+  expect(app.selectedWord).toBeNull();
+  await app.setKjvInlineStrongs(true);
+  expect(app.settings.kjvDisplayMode).toBe('word-study');
+  app.selectWord(app.currentRef,word,0);
+  expect(app.selectedWord?.token).toEqual(word);
+  await app.setBibleEdition(info.id);
+  expect(app.selectedWord).toBeNull();
+ });
+});

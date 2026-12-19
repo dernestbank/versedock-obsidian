@@ -1,6 +1,6 @@
 import type { LibraryStorageSummary } from "./library";
 
-export interface LexiconEntry { lemma: string; transliteration: string; text: string }
+export interface LexiconEntry { lemma: string; transliteration: string; pronunciation?: string; partOfSpeech?: string; text: string }
 interface LexiconFile { file: "G.json" | "H.json"; entries: number; bytes: number; sha256: string }
 interface LexiconManifest { id: "strongs"; schemaVersion: 1; license: "Public Domain"; files: LexiconFile[] }
 
@@ -43,6 +43,7 @@ export class StrongsLexicon {
         if (Object.keys(parsed).length !== expected.entries || !Object.entries(parsed).every(([id, entry]) =>
           new RegExp("^" + key[0] + "[1-9][0-9]{0,4}$").test(id) && entry
           && [entry.lemma, entry.transliteration, entry.text].every(text => typeof text === "string" && text.length <= 30000)
+          && [entry.pronunciation, entry.partOfSpeech].every(value => value === undefined || typeof value === "string" && value.length <= 100)
           && entry.text.length > 0)) throw new Error("Invalid entries");
         data = parsed; this.cache.set(file, data);
       }

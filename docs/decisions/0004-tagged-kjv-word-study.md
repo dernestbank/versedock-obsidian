@@ -20,7 +20,15 @@ Morphology expansions implement the factual code grammar in Maurice Robinson’s
 
 Both footer Occurrences and the Inspector offer matching **verses**, deduplicating repeated displayed tokens within one verse. Search scans the installed tagged books, returns an exact total plus a bounded result page, and supports cancellation. The UI exposes 25 results per page, previous/next controls and a source-count explanation. For example, G25 matches 109 displayed tagged KJV verses in these assets. Empty source-word tags were omitted during export, so this is not a count of every original-language word in another source edition. Pagination keeps keyboard focus and moves it to the available paging control at either end. Arrow keys move among tagged words in the same verse; Enter selects one. Source text is never injected as HTML. Word selection is transient across reloads; edition choice persists.
 
-Reproduce assets with the three exact `.research/{KJV,StrongsGreek,StrongsHebrew}.zip` archives and:
+The current worldwide package omits the KJV text. A separately installed tagged
+Bible supplies its own word links. For Hebrew dictionary headwords, download the
+[pinned StrongHebrewG.xml](https://raw.githubusercontent.com/openscriptures/strongs/0acd2f251c2d35ff8db2dece4e0593979d3ac223/hebrew/StrongHebrewG.xml)
+to `.research/StrongHebrewG.xml` and run `python3 scripts/build_hebrew_headwords.py`.
+It checks both input fingerprints, retains CrossWire's exact definition text for
+saved annotation offsets and adds headword fields only for existing identifiers.
+This does not load or distribute a Bible.
+
+To reproduce the legacy compatibility fixtures as well, supply that XML and the three exact `.research/{KJV,StrongsGreek,StrongsHebrew}.zip` archives and:
 
 ```sh
 npm run tagged:build -- --sword-library /absolute/path/to/libsword.dylib

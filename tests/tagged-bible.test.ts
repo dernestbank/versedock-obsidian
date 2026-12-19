@@ -87,6 +87,11 @@ describe("source-tagged KJV study", () => {
     expect(await lexicon.initialize()).toBe(true);
     expect(await lexicon.lookup("G25")).toMatchObject({ lemma: "ἀγαπάω", transliteration: "agapao" });
     expect((await lexicon.lookup("H430"))?.text).toContain("'elohiym");
+    expect(await lexicon.lookup("H6965")).toMatchObject({
+      lemma: "קוּם", transliteration: "qûwm", pronunciation: "koom", partOfSpeech: "Verb",
+      text: expect.stringContaining("to rise")
+    });
+    expect(await lexicon.lookup("H8483")).toBeNull();
     expect(await lexicon.lookup("G99999")).toBeNull();
     await expect(lexicon.lookup("../../G25")).rejects.toThrow("Invalid Strong's identifier");
   });

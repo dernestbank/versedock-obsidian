@@ -28,6 +28,12 @@ For manual installation, download **main.js**, **manifest.json** and **styles.cs
 
 The worldwide stable distribution omits the full King James Version. WEB is the default Scripture text. Existing, separately installed tagged KJV files from a previous installation remain usable, including tagged word study and the labelled Berean companion. Source-specific verse numbering is preserved. UK rights in the Authorized Version are vested in the Crown. Obtain any permission needed for local use or redistribution. [CrossWire’s source notice](https://crosswire.org/sword/modules/ModInfo.jsp?modName=KJV) · [Cambridge permissions](https://www.cambridge.org/sites/default/files/media/documents/Bibles%20Request%20Form%20-%20Permissions.pdf)
 
+## Strong’s numbers in the Reader
+
+Choose **Interlinear** to study a verse with the Berean companion in any Bible. For numbers beside the English words, open **KJV with Strong’s Numbers** and select **Strong’s**. If your edition says **KJVLite**, expand **Instant Details +** and choose **Review tagged KJV** or **Open tagged KJV**. [Illustrated walkthrough](docs/reading-guide.md#use-inline-strongs-numbers)
+
+![Isaiah 60:1 with Strong’s numbers beside tagged KJV words and Arise pinned in Instant Details](docs/screenshots/strongs-isaiah.png)
+
 ## Mark verses and phrases
 
 Select a verse number, Shift-click to extend a verse range, or select the exact words you want to mark. Choose the **highlighter** in the Reader toolbar. Pick **Marker**, **Underline**, or **Wavy underline**, then choose a color and opacity. On a touch screen, press and hold a word, adjust the selection handles, then tap the highlighter. In a commentary, dictionary or book, select the words and choose **Copy selection** or **Highlight selection**. [Illustrated annotation tutorial](docs/annotations.md)

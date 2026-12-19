@@ -11,6 +11,7 @@ import re
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 from build_commentary import bind, ROOT
+from build_hebrew_headwords import enrich, NOTICE, PIN
 
 SOURCES = {
     "KJV": ("873815aa4b4123025616d1f41eae75f412111275f4c3884e36f92d4f46dcba1d", "mods.d/kjv.conf", "modules/texts/ztext/kjv/", {p + "." + s for p in ("ot", "nt") for s in ("bzs", "bzv", "bzz")}),
@@ -169,10 +170,12 @@ def build(sword_library=None):
                         if not match or int(match[1]) != n: continue
                         entry = {"lemma": "", "transliteration": "", "text": re.sub(r"\s+", " ", raw).strip()}
                     entries[prefix + str(n)] = entry
+                if prefix == "H":
+                    entries = enrich(entries)
                 fingerprint = write_json(lex, prefix + ".json", entries)
                 lex_files.append({"file": prefix + ".json", "entries": len(entries), **fingerprint})
-            write_json(lex, "manifest.json", {"id": "strongs", "schemaVersion": 1, "license": "Public Domain", "files": lex_files, "sources": {name: sha for name, (sha, *_) in SOURCES.items() if name != "KJV"}})
-            (lex / "SOURCE-LICENSE.md").write_text("# Strong’s dictionaries\n\nJames Strong, 1890. Public domain. CrossWire Greek 2.0 and Hebrew 1.2.\n\nGreek TEI is flattened to inert text with lexical form and transliteration retained. Hebrew entries retain the source transliteration and pronunciation in their complete text; no Hebrew script is invented. Numeric gaps in the source are preserved. No active source HTML is rendered.\n\n" + "\n\n".join("Source: https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=" + name + "\n\n```ini\n" + configurations[name] + "\n```" for name in ("StrongsGreek", "StrongsHebrew")))
+            write_json(lex, "manifest.json", {"id": "strongs", "schemaVersion": 1, "license": "Public Domain", "files": lex_files, "sources": {**{name: sha for name, (sha, *_) in SOURCES.items() if name != "KJV"}, "StrongHebrewG": PIN}})
+            (lex / "SOURCE-LICENSE.md").write_text("# Strong’s dictionaries\n\nJames Strong, 1890. Public domain. CrossWire Greek 2.0 and Hebrew 1.2.\n\nGreek TEI is flattened to inert text with lexical form and transliteration retained. Hebrew entries retain the source transliteration and pronunciation in their complete text; no Hebrew script is invented. Numeric gaps in the source are preserved. No active source HTML is rendered.\n\n" + NOTICE + "\n\n" + "\n\n".join("Source: https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=" + name + "\n\n```ini\n" + configurations[name] + "\n```" for name in ("StrongsGreek", "StrongsHebrew")))
             print("KJV", count, "verses; omissions", omitted, "; dictionaries", lex_files)
         finally:
             dispose(manager)

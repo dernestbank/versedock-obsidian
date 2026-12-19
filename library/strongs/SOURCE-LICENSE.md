@@ -4,6 +4,10 @@ James Strong, 1890. Public domain. CrossWire Greek 2.0 and Hebrew 1.2.
 
 Greek TEI is flattened to inert text with lexical form and transliteration retained. Hebrew entries retain the source transliteration and pronunciation in their complete text; no Hebrew script is invented. Numeric gaps in the source are preserved. No active source HTML is rendered.
 
+Hebrew and Aramaic headwords, transliterations, pronunciation and word classes come from James Strong’s *A Concise Dictionary of the Words in the Hebrew Bible* (1894), edited by David Troidl and David Instone-Brewer. The Strong work in the XML header is marked Public Domain. Only matching Strong headword fields are used. TWOT references and the separately published JavaScript data are excluded.
+
+[Open Scriptures XML source](https://github.com/openscriptures/strongs/blob/0acd2f251c2d35ff8db2dece4e0593979d3ac223/hebrew/StrongHebrewG.xml) · SHA-256 `1f9659ea208f4c498843a0280dacb1448627c33ca77712642d8705793ab66061`
+
 Source: https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=StrongsGreek
 
 ```ini

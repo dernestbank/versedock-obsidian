@@ -3,22 +3,24 @@ import { describeMorphology } from "../src/core/morphology";
 import { initialWordDetailsState, synchronizeWordPin, taggedWordSelection, transitionWordDetails } from "../src/core/word-study";
 import { parseReference } from "../src/core/references";
 
-const loved = { ref: parseReference("John 3:16"), token: { text: "loved", strongs: ["G25"] }, index: 6 };
-const world = { ref: parseReference("John 3:16"), token: { text: "the world", strongs: ["G2889"] }, index: 8 };
+import type { BibleResource } from "../src/core/library";
+const bible = {edition:"kjv", hasStrongs:true} as BibleResource;
+const loved = { bible, ref: parseReference("John 3:16"), token: { text: "loved", strongs: ["G25"] }, index: 6 };
+const world = { bible, ref: parseReference("John 3:16"), token: { text: "the world", strongs: ["G2889"] }, index: 8 };
 
 describe("source-owned word selection", () => {
   it("keeps the selected KJV token and its own source coordinates", () => {
-    expect(taggedWordSelection("kjv", loved.ref, loved.token, loved.index)).toEqual(loved);
+    expect(taggedWordSelection(bible, loved.ref, loved.token, loved.index)).toEqual(loved);
   });
   it("refuses lexical claims for untagged WEB even if tags are supplied", () => {
-    expect(taggedWordSelection("webp", loved.ref, loved.token, loved.index)).toBeNull();
+    expect(taggedWordSelection({...bible,edition:"webp",hasStrongs:false}, loved.ref, loved.token, loved.index)).toBeNull();
   });
   it("does not turn punctuation or untagged text into a word study", () => {
-    expect(taggedWordSelection("kjv", loved.ref, { text: ", " }, 1)).toBeNull();
+    expect(taggedWordSelection(bible, loved.ref, { text: ", " }, 1)).toBeNull();
   });
   it("rejects non-source token positions", () => {
     for (const index of [-1, 0.5, NaN, Infinity])
-      expect(taggedWordSelection("kjv", loved.ref, loved.token, index)).toBeNull();
+      expect(taggedWordSelection(bible, loved.ref, loved.token, index)).toBeNull();
   });
 });
 
@@ -67,6 +69,10 @@ describe("Instant Details pin and preview", () => {
     expect(state.word).toBeNull();
     expect(state.pinned).toBe(false);
     expect(state.expanded).toBe(false);
+  });
+  it("keeps identical coordinates in different editions distinct", () => {
+    const other = { ...loved, bible: { ...bible, edition: "mysword-kjv" } };
+    expect(synchronizeWordPin(synchronizeWordPin(initialWordDetailsState(), loved), other).word).toBe(other);
   });
   it("returns to the overview for a newly selected word", () => {
     const state = transitionWordDetails(synchronizeWordPin(initialWordDetailsState(), loved), { type: "tab", tab: "occurrences" });

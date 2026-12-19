@@ -13,7 +13,9 @@ import { BookPickerModal, ChapterPickerModal } from "./pickers";
 import { isFocusEscape, readerVerseDirection } from "./reader-mode";
 import { ReaderWordDetails } from "./reader-word-details";
 import { initialWordDetailsState, synchronizeWordPin } from "../core/word-study";
-import { showKjvTaggedControls, showKjvInlineStrongs } from "../core/kjv-display";
+import { showTaggedControls, showInlineStrongs } from "../core/kjv-display";
+import { taggedKjvAction } from "./word-study-access";
+import { WordStudyModal } from "./word-study-modal";
 import { InterlinearPanel } from "./interlinear-panel";
 import {VerseSourceModal} from './verse-source-modal';
 
@@ -251,7 +253,14 @@ export class ReaderView extends ItemView {
     this.wordDetails?.dispose(); this.wordDetails = null;
     this.interlinearPanel?.dispose(); this.interlinearPanel = null;
     if (this.hoverTimer !== null) window.clearTimeout(this.hoverTimer);
-    if (changedChapter || this.plugin.settings.bibleEdition !== "kjv") this.wordDetailsState = initialWordDetailsState();
+    const bible = this.plugin.readerBible;
+    const tagged = bible.hasStrongs;
+    const mode = this.plugin.settings.kjvDisplayMode;
+    const studyWords = showTaggedControls(tagged, mode);
+    const showNumbers = showInlineStrongs(tagged, mode, this.plugin.settings.kjvInlineStrongs);
+    if (changedChapter || this.scroll?.dataset.edition !== bible.edition || !studyWords ||
+        (this.wordDetailsState.word && this.wordDetailsState.word.bible !== bible))
+      this.wordDetailsState = initialWordDetailsState();
     const root = this.contentEl;
     root.empty(); root.addClass("versedock", "vd-reader");
     this.applyReaderVariables(root);
@@ -296,8 +305,7 @@ export class ReaderView extends ItemView {
     const annotationStatus = app.createDiv({ cls: "vd-annotation-selection-status", attr: { role: "status" } });
     annotationStatus.hidden = true;
     markButton.disabled = true;
-    const tagged = this.plugin.settings.bibleEdition === "kjv";
-    if (tagged || this.plugin.settings.bibleEdition === "webp") {
+    if (bible.metadata) {
       const study = app.createDiv({ cls: "vd-study-display-bar", attr: { "aria-label": "Scripture study display" } });
       const modes = study.createDiv({ cls: "vd-study-display-modes", attr: { role: "group", "aria-label": "Bible display mode" } });
       for (const [mode, label] of [["reading", "Reading"], ["word-study", "Word study"], ["interlinear", "Interlinear"]] as const) {
@@ -309,14 +317,16 @@ export class ReaderView extends ItemView {
         control.dataset.kjvMode = mode;
         control.setAttribute("aria-pressed", String((!tagged && this.plugin.settings.kjvDisplayMode === "word-study" ? "reading" : this.plugin.settings.kjvDisplayMode) === mode));
       }
-      if (tagged && this.plugin.settings.kjvDisplayMode === "word-study") {
-        const identifiers = textButton(study, "Numbers", () => {
-          void this.plugin.setKjvInlineStrongs(!this.plugin.settings.kjvInlineStrongs).then(() =>
+      if (tagged || mode !== "interlinear") {
+        const identifiers = textButton(study, "Strong’s", () => {
+          if (!tagged) { this.wordDetails?.show(); return; }
+          void this.plugin.setKjvInlineStrongs(!showNumbers).then(() =>
             this.contentEl.querySelector<HTMLElement>(".vd-strongs-toggle")?.focus({ preventScroll: true }));
         }, "vd-strongs-toggle");
-        identifiers.setAttribute("aria-label", "Show inline Strong’s identifiers");
-        identifiers.setAttribute("aria-pressed", String(this.plugin.settings.kjvInlineStrongs));
-      }
+        identifiers.title = tagged ? "Show inline Strong’s numbers in Word study" : "Strong’s numbers and tagged Bibles";
+        identifiers.setAttribute("aria-label", identifiers.title);
+        if (tagged) identifiers.setAttribute("aria-pressed", String(showNumbers));
+      } else taggedKjvAction(study, this.plugin);
       iconButton(study, "info", "About the Berean interlinear companion", () => {
         new Notice("Scripture with a Berean original-language companion. Hebrew, Aramaic and Greek words retain the source’s Berean glosses, grammar and word order. Select a verse to study it below.");
       });
@@ -363,6 +373,7 @@ export class ReaderView extends ItemView {
     }
     this.scroll.dataset.chapter = ref.book.vpl + "." + ref.chapter;
     this.scroll.dataset.mode = this.plugin.settings.mode;
+    this.scroll.dataset.edition = bible.edition;
     this.scroll.addEventListener("keydown", event => this.onReaderKey(event));
     const article = this.scroll.createEl("article", { cls: "vd-reading-column" });
     if (!this.plugin.readerBible.metadata) {
@@ -424,43 +435,66 @@ export class ReaderView extends ItemView {
       verseText.dataset.reference = referenceId(verseRef);
       if (verse.tokens) verse.tokens.forEach((token, index) => {
         const classes = (token.redLetter ? " vd-red-letter" : "") + (token.added ? " vd-added-word" : "");
-        if (token.strongs?.length && showKjvTaggedControls(this.plugin.settings.bibleEdition, this.plugin.settings.kjvDisplayMode)) {
-          const word = verseText.createEl("button", { cls: "vd-tagged-word" + classes, text: token.text, attr: {
+        if (token.strongs?.length && studyWords) {
+          const group = showNumbers ? verseText.createSpan({ cls: "vd-numbered-word" }) : verseText;
+          const word = group.createEl("button", { cls: "vd-tagged-word" + classes, text: token.text, attr: {
             type: "button", "aria-label": "Study “" + token.text + "” · " + token.strongs.join(", "),
             "aria-pressed": String(this.plugin.selectedWord?.index === index && referenceId(this.plugin.selectedWord.ref) === referenceId(verseRef))
           } });
           word.dataset.wordIndex = String(index);
-          if (showKjvInlineStrongs(this.plugin.settings.bibleEdition, this.plugin.settings.kjvDisplayMode, this.plugin.settings.kjvInlineStrongs))
-            word.createEl("sup", { cls: "vd-inline-strongs", text: token.strongs.join(" · "), attr: { "aria-hidden": "true" } });
+          if (showNumbers) {
+            const numbers = group.createSpan({ cls: "vd-inline-strongs", attr: { dir: "ltr" } });
+            for (const key of token.strongs) {
+              const lookup = numbers.createEl("button", { text: key, attr: {
+                type: "button", tabindex: "-1", "aria-haspopup": "dialog",
+                "aria-label": "Strong’s " + key + " · " + token.text
+              } });
+              lookup.addEventListener("click", event => {
+                event.stopPropagation();
+                if (!document.getSelection()?.isCollapsed) return;
+                new WordStudyModal(this.plugin, { bible, ref: verseRef, index, token: { ...token, strongs: [key] } }).open();
+              });
+            }
+          }
           const selectedWord = this.plugin.selectedWord;
           word.tabIndex = selectedWord && referenceId(selectedWord.ref) === referenceId(verseRef)
             ? (selectedWord.index === index ? 0 : -1)
             : (index === verse.tokens!.findIndex(token => token.strongs?.length) ? 0 : -1);
           word.addEventListener("click", event => {
             event.stopPropagation();
-            if (!window.getSelection()?.isCollapsed) return;
-            this.plugin.selectWord(verseRef, token, index);
+            if (!document.getSelection()?.isCollapsed) return;
+            const markId = (event.target as HTMLElement).closest("mark")?.dataset.annotationId;
+            const annotation = markId && marks.find(mark => mark.id === markId);
+            if (annotation) { new AnnotationModal(this.plugin, annotation, true).open(); return; }
+            if (word.getAttribute("aria-pressed") === "true") this.wordDetails?.show(false);
+            else this.plugin.selectWord(verseRef, token, index);
           });
           word.addEventListener("pointerenter", event => {
-            if (event.pointerType !== "mouse" || this.plugin.selectedWord) return;
+            if (event.pointerType !== "mouse" || event.buttons || this.plugin.selectedWord) return;
             if (this.hoverTimer !== null) window.clearTimeout(this.hoverTimer);
             this.hoverTimer = window.setTimeout(() => {
-              if (word.isConnected) this.wordDetails?.preview({ ref: verseRef, token, index });
+              if (word.isConnected && document.getSelection()?.isCollapsed) this.wordDetails?.preview({ bible, ref: verseRef, token, index });
             }, 160);
           });
           word.addEventListener("pointerleave", () => {
             if (this.hoverTimer !== null) window.clearTimeout(this.hoverTimer);
           });
-          word.addEventListener("keydown", event => {
-            if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-            event.preventDefault();
-            const words = Array.from(verseText.querySelectorAll<HTMLButtonElement>(".vd-tagged-word"));
-            const next = words[words.indexOf(word) + (event.key === "ArrowRight" ? 1 : -1)];
-            if (next) { word.tabIndex = -1; next.tabIndex = 0; next.focus(); }
-          });
         } else verseText.createSpan({ cls: classes.trim(), text: token.text });
       });
       else verseText.setText(verse.text);
+      if (studyWords) verseText.addEventListener("keydown", event => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        const buttons = Array.from(verseText.querySelectorAll("button"));
+        const current = buttons.indexOf(event.target as HTMLButtonElement);
+        if (current < 0) return;
+        event.preventDefault();
+        const next = buttons[current + (event.key === "ArrowRight" ? 1 : -1)];
+        if (next) {
+          for (const button of buttons) button.tabIndex = button === next ? 0 : -1;
+          next.focus();
+        }
+      });
       paintAnnotations(verseText, marks, edition);
       row.addEventListener("click", e => {
         if ((e.target as HTMLElement).closest("button")) return;
@@ -518,10 +552,10 @@ export class ReaderView extends ItemView {
     const ending = article.createDiv({ cls: "vd-end-nav" });
     textButton(ending, "← Previous chapter", () => this.navigateChapter(-1));
     textButton(ending, "Next chapter →", () => this.navigateChapter(1));
-    if (ref.verse !== undefined && (this.plugin.settings.bibleEdition !== "kjv" || this.plugin.settings.kjvDisplayMode === "word-study"))
+    if (studyWords || (!tagged && mode !== "interlinear"))
       this.renderReaderInstantDetails(app);
     let companionReadyContext: { scrollTop: number; active: Element | null } | null = null;
-    if ((this.plugin.settings.bibleEdition === "kjv" || this.plugin.settings.bibleEdition === "webp") && this.plugin.settings.kjvDisplayMode === "interlinear") {
+    if (mode === "interlinear") {
       const companion = app.createDiv();
       this.interlinearPanel = new InterlinearPanel(companion, this.plugin,
         { book: ref.book, chapter: ref.chapter, verse: ref.verse ?? chapter.verses[0]?.verse ?? 1 },

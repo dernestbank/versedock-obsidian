@@ -11,8 +11,9 @@ export class WordStudyModal extends Modal {
   onOpen(): void {
     const root = this.contentEl;
     root.empty(); root.addClass("versedock", "vd-word-study-modal");
-    root.createEl("h2", { text: "KJV word study" });
-    this.cancel = renderWordStudy(root.createDiv(), this.plugin, false, this.word);
+    const keys = this.word.token.strongs ?? [];
+    this.setTitle(keys.length === 1 ? keys[0] + " · Strong’s dictionary" : "Word study");
+    this.cancel = renderWordStudy(root.createDiv(), this.plugin, false, this.word, { onNavigate: () => this.close() });
     textButton(root.createDiv({ cls: "vd-action-row" }), "Close", () => this.close());
   }
   onClose(): void {

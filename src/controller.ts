@@ -82,7 +82,7 @@ export interface SwordDockController {
   interlinear: InterlinearLibrary;
   selectedWord: WordSelection | null;
   setInspectorCommentary(id: string): Promise<void>;
-  setBibleEdition(edition: string): Promise<void>;
+  setBibleEdition(edition: string, display?: "inline-strongs"): Promise<void>;
   availableBibleEditions(): Array<{id:string;title:string;ready:boolean}>;
   getBibleResource(edition:string): Promise<BibleResource|null>;
   setKjvDisplayMode(mode: KjvDisplayMode): Promise<void>;

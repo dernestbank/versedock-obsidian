@@ -126,7 +126,7 @@ export class ComparisonView extends ItemView {
     const positions = this.scrollPositions();
     positions[index] = 0;
     if (index === 0) this.leftEdition = edition; else this.rightEdition = edition;
-    if (this.leftEdition !== "kjv" && this.rightEdition !== "kjv") this.wordState = initialWordDetailsState();
+    if (this.wordState.word && ![this.leftEdition, this.rightEdition].includes(this.wordState.word.bible.edition)) this.wordState = initialWordDetailsState();
     this.render(positions);
     this.app.workspace.requestSaveLayout();
     this.contentEl.querySelector<HTMLElement>(`[data-vd-comparison-edition="${index === 0 ? "left" : "right"}"]`)?.focus({ preventScroll: true });
@@ -203,7 +203,7 @@ export class ComparisonView extends ItemView {
       });
       const status = pill(controls, "Opening…", "vd-version-chip");
       const body = pane.createDiv({ cls: "vd-comparison-pane-body", attr: {
-        role: "region", tabindex: edition === "kjv" ? "-1" : "0", "aria-label": sideLabel + " " + this.editionLabel(edition) + " chapter text"
+        role: "region", tabindex: "0", "aria-label": sideLabel + " " + this.editionLabel(edition) + " chapter text"
       } });
       try {
         const bible = await this.plugin.getBibleResource(edition);
@@ -236,7 +236,7 @@ export class ComparisonView extends ItemView {
       pin: word => this.pinWord(word),
       clear: () => this.wordDetails?.clear(),
       openFull: word => new WordStudyModal(this.plugin, word).open(),
-      readTagged: () => this.changeEdition(0, "kjv")
+      readTagged: id => this.changeEdition(0, id)
     });
   }
 
@@ -253,12 +253,12 @@ export class ComparisonView extends ItemView {
         row.toggleClass("is-selected", ref.verse !== undefined && referenceContainsVerse(ref, verse.verse));
         row.createEl("sup", { text: String(verse.verse) });
         const text = row.createSpan();
-        if (edition === "kjv" && verse.tokens) verse.tokens.forEach((token, index) => {
+        if (bible.hasStrongs && verse.tokens) verse.tokens.forEach((token, index) => {
           const classes = (token.redLetter ? " vd-red-letter" : "") + (token.added ? " vd-added-word" : "");
-          const word = taggedWordSelection(edition, verseRef, token, index);
+          const word = taggedWordSelection(bible, verseRef, token, index);
           if (!word) { text.createSpan({ cls: classes.trim(), text: token.text }); return; }
           const button = text.createEl("button", { cls: "vd-tagged-word" + classes, text: token.text, attr: {
-            type: "button", "aria-label": "Study “" + token.text + "” · " + token.strongs!.join(", ") + " · KJV comparison"
+            type: "button", "aria-label": "Study “" + token.text + "” · " + token.strongs!.join(", ") + " · " + bible.metadata?.abbreviation + " comparison"
           } });
           button.dataset.comparisonWord = wordSelectionKey(word);
           button.addEventListener("click", event => {

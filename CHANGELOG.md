@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Open the Berean interlinear beneath any installed Bible. Instant Details explains how to use KJVLite and offers a reviewed in-app download of the tagged KJV.
+- Turn on **Strong’s** for inline dictionary links. Pin a word for a preview, open a number for its definition, and search the selected edition for matching verses. Hebrew entries now include original headwords, transliteration and pronunciation.
+
 - Removed the Reader’s pencil tool. Select Scripture text and use the highlighter to create phrase annotations.
 
 ## 0.1.18 — Phrase marking and publisher imports
