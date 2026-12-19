@@ -22,6 +22,12 @@ export class InterlinearPanel {
 
   private async load(): Promise<void> {
     const version = ++this.version;
+    if (!this.plugin.interlinear.available && this.plugin.canSetUpStudy) {
+      this.root.createEl("strong", { text: "Berean interlinear" });
+      this.root.createEl("p", { cls: "vd-subtle", text: "Add the original words and glosses for this verse and the rest of the Bible. Download once or use a local study pack." });
+      textButton(this.root, "Set up offline study", () => this.plugin.openStudySetup(), "mod-cta");
+      return;
+    }
     this.root.createEl("p", { cls: "vd-subtle", text: "Loading offline Berean interlinear…", attr: { role: "status" } });
     try {
       this.verse = await this.plugin.interlinear.getVerse(this.ref);
@@ -33,6 +39,7 @@ export class InterlinearPanel {
       this.root.empty();
       this.root.createEl("strong", { text: "Berean interlinear unavailable" });
       this.root.createEl("p", { text: error instanceof Error ? error.message : "The offline source could not be read." });
+      if (this.plugin.canSetUpStudy) textButton(this.root, "Repair offline study", () => this.plugin.openStudySetup());
       textButton(this.root, "Recheck companion", () => { void this.plugin.interlinear.initialize().then(() => { if (!this.disposed) void this.load(); }); });
     }
   }

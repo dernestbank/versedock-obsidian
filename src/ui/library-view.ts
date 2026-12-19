@@ -48,6 +48,8 @@ export class LibraryView extends ItemView {
     active?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 
+  refreshStudy(): void { this.render(); }
+
   private render(): void {
     for(const cleanup of this.cleanups)cleanup();this.cleanups=[];
     const root = this.contentEl;
@@ -121,6 +123,15 @@ export class LibraryView extends ItemView {
   private renderInstalled(parent: HTMLElement): void {
     const layout = parent.createDiv({ cls: "vd-library-layout" });
     const collection = layout.createDiv({ cls: "vd-library-collection" });
+    if (this.plugin.canSetUpStudy) {
+      const ready = this.plugin.interlinear.available && this.plugin.crossReferences.metadata && this.plugin.commentary.metadata;
+      if (!ready) {
+        const card = collection.createDiv({ cls: "vd-module-card vd-study-setup" });
+        card.createEl("h3", { text: "Complete your offline library" });
+        card.createEl("p", { text: "Add the Berean interlinear, Matthew Henry’s Commentary and OpenBible cross-references. Download once or use a local study pack.", cls: "vd-subtle" });
+        textButton(card, "Set up offline study", () => this.plugin.openStudySetup(), "mod-cta");
+      }
+    }
     this.renderInstalledResource(collection);
     this.renderTaggedResources(collection);
     collection.createEl("h3", { cls: "vd-category-label", text: "Additional study modules" });
@@ -137,7 +148,7 @@ export class LibraryView extends ItemView {
     const intro = collection.createDiv({ cls: "vd-library-intro" });
     intro.createSpan({ cls: "vd-overline", text: "VERIFIED BUNDLED RESOURCE" });
     intro.createEl("h3", { text: "World English Bible (WEB)" });
-    intro.createEl("p", { cls: "vd-subtle", text: "SwordDock bundles WEB, the Berean interlinear, Strong’s dictionaries, OpenBible cross-references and Matthew Henry's Commentary for offline study. Install additional Bibles, commentaries, dictionaries, books, devotionals and maps below." });
+    intro.createEl("p", { cls: "vd-subtle", text: "WEB and Strong’s dictionaries are included. Set up the interlinear, cross-references and commentary in My library for offline study. Install additional Bibles, commentaries, dictionaries, books, devotionals and maps below." });
     const card = collection.createDiv({ cls: "vd-module-card vd-module-card-discover" });
     const top = card.createDiv({ cls: "vd-module-card-top" });
     const identity = top.createDiv({ cls: "vd-module-identity" });
@@ -267,7 +278,7 @@ export class LibraryView extends ItemView {
       target.setText("No installed files measured.");
       return;
     }
-    target.createEl("strong", { text: formatStorageBytes(summary.bytes) + " measured locally" });
+    target.createEl("strong", { text: formatStorageBytes(summary.bytes) + " uncompressed" });
     target.createSpan({ text: " · " + summary.files + " files" + (summary.missing ? " · " + summary.missing + " missing" : "") });
   }
 
@@ -275,14 +286,12 @@ export class LibraryView extends ItemView {
     const lifetime = this.lifetime;
     void (async () => {
       const result = await recheckOfflineLibrary(this.plugin.library);
-      const referencesReady = await this.plugin.crossReferences.initialize();
-      const commentaryReady = await this.plugin.commentary.initialize();
+      const studyReady = await this.plugin.recheckStudy();
       await this.plugin.kjv.initialize();
       await this.plugin.lexicon.initialize();
-      await this.plugin.interlinear.initialize();
       if (lifetime !== this.lifetime) return;
-      new Notice(result.notice + (referencesReady ? " Cross-references ready offline." : " Bundled cross-references unavailable; restore the complete preview package.")
-        + (commentaryReady ? " Commentary ready offline." : " Bundled commentary unavailable; restore the complete preview package."));
+      new Notice(result.notice + (studyReady ? " Study resources ready offline."
+        : this.plugin.canSetUpStudy ? " Choose Set up offline study to complete the library." : " Restore the complete offline ZIP."));
       this.render();
     })();
   }
@@ -335,9 +344,12 @@ export class LibraryView extends ItemView {
     companion.createEl("p", { cls: "vd-module-license", text: "66 books · 31,102 source verse records · 443,625 Hebrew, Aramaic and Greek words with Berean English glosses, transliteration, Strong’s identifiers and supplied grammar. Seventeen source verse records have no words; those remain explicitly empty. The selected Scripture edition is displayed separately. Public domain · Free Use Bible API format adaptation." });
     companion.createEl("a", { text: "Berean source and terms", attr: { href: "https://berean.bible/terms.htm", target: "_blank", rel: "noreferrer" } });
     const companionEdition = this.plugin.kjv.metadata ? "kjv" : "webp";
-    const openCompanion = textButton(companion.createDiv({ cls: "vd-action-row" }), `Read ${companionEdition === "kjv" ? "KJV" : "WEB"} with companion`, () => {
+    const companionActions = companion.createDiv({ cls: "vd-action-row" });
+    const openCompanion = textButton(companionActions, `Read ${companionEdition === "kjv" ? "KJV" : "WEB"} with companion`, () => {
       void this.plugin.setBibleEdition(companionEdition).then(() => this.plugin.setKjvDisplayMode("interlinear")).then(() => this.plugin.openReader());
     }, "mod-cta");
+    if (this.plugin.canSetUpStudy && this.plugin.interlinear.available)
+      textButton(companionActions, "Repair offline study", () => this.plugin.openStudySetup());
     openCompanion.disabled = !this.plugin.interlinear.available || !(this.plugin.kjv.metadata || this.plugin.library.metadata);
   }
 

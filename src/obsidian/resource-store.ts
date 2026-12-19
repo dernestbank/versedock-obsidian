@@ -4,7 +4,7 @@ import {MAX_READING_BYTES} from '../core/reading-modules';
 import {isModuleDirectory,isStageDirectory,isStateDirectory,isStorageLeaf} from '../core/module-paths';
 
 /** Canonicalize the vault base, then reject aliases below it before any creation. */
-async function pathGuard(app:App,root:string):Promise<(relative:string,allowMissing?:boolean)=>Promise<void>>{
+export async function pathGuard(app:App,root:string):Promise<(relative:string,allowMissing?:boolean)=>Promise<void>>{
  if(!Platform.isDesktopApp)return async()=>{};
  if(!(app.vault.adapter instanceof FileSystemAdapter))throw Error('This desktop storage adapter cannot establish a safe resource root.');
  const fs=require('node:fs/promises') as typeof import('node:fs/promises');

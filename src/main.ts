@@ -1,6 +1,9 @@
 import { restoreAnnotations, type ReaderAnnotation } from "./core/annotations";
 import { addIcon } from "obsidian";
 import ribbonSvg from "../assets/brand/ribbon.svg?raw";
+import { StudyPack, studyIndex } from "./core/study-pack";
+import { createStudyStore } from "./obsidian/study-store";
+import { StudyPackModal } from "./ui/study-pack-modal";
 import { bundledLibraryFolder } from "./core/bundled-library-files";
 import { Plugin, PluginSettingTab, Setting, Modal, Notice, TFile, type WorkspaceLeaf } from "obsidian";
 import { createReadingInstaller } from "./obsidian/reading-installer";
@@ -83,6 +86,9 @@ export default class SwordDockBiblePlugin extends Plugin implements SwordDockCon
   }
   crossReferences!: CrossReferenceLibrary;
   commentary!: CommentaryLibrary;
+  private studyPack?: StudyPack;
+  private studySetup?: StudyPackModal;
+  get canSetUpStudy(): boolean { return !!this.studyPack; }
   private listeners = new Set<(ref: PassageReference) => void>();
   private readonly studyLinkBus = new StudyLinkBus();
   private studyLinkAssignments: Record<"reader" | "comparison", StudyLinkAssignment> = {
@@ -127,13 +133,21 @@ export default class SwordDockBiblePlugin extends Plugin implements SwordDockCon
     const lexiconFiles = bundledLibraryFolder(this.app.vault.adapter, pluginDir, "strongs");
     this.lexicon = new StrongsLexicon(lexiconFiles.read, lexiconFiles.size);
     await this.lexicon.initialize();
-    const interlinearFiles = bundledLibraryFolder(this.app.vault.adapter, pluginDir, "interlinear");
+    if (studyIndex) {
+      try {
+        this.studyPack = new StudyPack(studyIndex, await createStudyStore(this.app));
+        await this.studyPack.open();
+      } catch {
+        new Notice("Cannot open the study folder. Check vault storage and restart Obsidian.");
+      }
+    }
+    const interlinearFiles = bundledLibraryFolder(this.app.vault.adapter, pluginDir, "interlinear", this.studyPack);
     this.interlinear = new InterlinearLibrary(interlinearFiles.read, interlinearFiles.size);
     await this.interlinear.initialize();
-    const crossReferencesFiles = bundledLibraryFolder(this.app.vault.adapter, pluginDir, "crossrefs");
+    const crossReferencesFiles = bundledLibraryFolder(this.app.vault.adapter, pluginDir, "crossrefs", this.studyPack);
     this.crossReferences = new CrossReferenceLibrary(crossReferencesFiles.read, crossReferencesFiles.size);
     await this.crossReferences.initialize();
-    const commentaryFiles = bundledLibraryFolder(this.app.vault.adapter, pluginDir, "mhc");
+    const commentaryFiles = bundledLibraryFolder(this.app.vault.adapter, pluginDir, "mhc", this.studyPack);
     this.commentary = new CommentaryLibrary(commentaryFiles.read, commentaryFiles.size);
     await this.commentary.initialize();
 
@@ -182,6 +196,7 @@ export default class SwordDockBiblePlugin extends Plugin implements SwordDockCon
     this.addCommand({ id: "open-inspector", name: "Open Study Inspector", callback: () => { void this.openInspector(); } });
     this.addCommand({ id: "open-resources", name: "Open Resources dock", callback: () => { void this.openResources(); } });
     this.addCommand({ id: "search-scripture", name: "Search installed Bible", callback: () => { void this.openSearch(); } });
+    if (this.studyPack) this.addCommand({ id: "offline-study", name: "Set up offline study", callback: () => this.openStudySetup() });
     this.addCommand({ id: "open-library", name: "Open Module Library", callback: () => { void this.openLibrary(); } });
     this.addCommand({ id: "open-comparison", name: "Open Bible Comparison", callback: () => { void this.openComparison(); } });
     this.addCommand({ id: "inspect-mysword-bible", name: "Import or inspect a local MySword module", callback: () => this.openMySwordInspector() });
@@ -195,6 +210,7 @@ export default class SwordDockBiblePlugin extends Plugin implements SwordDockCon
     if (!available) new Notice(OFFLINE_LIBRARY_RECOVERY.startupNotice);
   }
   onunload(): void {
+    this.studySetup?.close();
     this.importedBibleLifetime.abort();
     this.moduleRefreshRevision++;
     this.editionSelectionRevision++;
@@ -398,6 +414,26 @@ export default class SwordDockBiblePlugin extends Plugin implements SwordDockCon
     if (moduleId && leaf.view instanceof ResourcesView) leaf.view.openModule(moduleId);
   }
   async openSearch(): Promise<void> { await this.openNavigation(); await this.openView(SEARCH_VIEW); }
+  async recheckStudy(): Promise<boolean> {
+    if (this.importedBibleLifetime.signal.aborted) return false;
+    try { await this.studyPack?.open(); }
+    catch { return false; }
+    const ready = await Promise.all([this.interlinear.initialize(), this.crossReferences.initialize(), this.commentary.initialize()]);
+    if (this.importedBibleLifetime.signal.aborted) return false;
+    this.listeners.forEach(listener => listener(this.currentRef));
+    return ready.every(Boolean);
+  }
+  openStudySetup(): void {
+    if (!this.studyPack) return;
+    this.studySetup?.close();
+    this.studySetup = new StudyPackModal(this.app, this.studyPack, this.manifest.version, async () => {
+      if (!await this.recheckStudy()) throw Error("Could not verify all three study resources.");
+      for (const leaf of this.app.workspace.getLeavesOfType(LIBRARY_VIEW)) {
+        if (leaf.view instanceof LibraryView) leaf.view.refreshStudy();
+      }
+    });
+    this.studySetup.open();
+  }
   async openLibrary(): Promise<void> { await this.openNavigation(); await this.openView(LIBRARY_VIEW); }
   async openComparison(): Promise<void> { await this.openNavigation(); await this.openView(COMPARISON_VIEW); }
   openResourceDetails(edition?: string): void {

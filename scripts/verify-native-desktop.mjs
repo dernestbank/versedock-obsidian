@@ -53,6 +53,7 @@ async function runDesktop(check) {
       delay(60000, null, {ref: false}).then(() => { throw Error('Obsidian did not open its local test connection.'); })]);
     browser = await chromium.connectOverCDP(address);
     const context = browser.contexts()[0];
+    await context.setOffline(true);
     let page;
     for (let attempt = 0; attempt < 300 && !page; attempt++) {
       page = context.pages().find(candidate => candidate.url().startsWith('app://obsidian.md/index.html'));
@@ -166,6 +167,42 @@ async function observeCompanion(page) {
   return reader.getByLabel('Interlinear word order');
 }
 
+async function studyFrame(page, step) {
+  if (!process.env.SWORDDOCK_CAPTURE_DIR) return;
+  await page.screenshot({path:path.join(process.env.SWORDDOCK_CAPTURE_DIR,'setup-' + step + '.png'), animations:'disabled'});
+}
+async function setUpStudy(page, library) {
+  if (process.env.SWORDDOCK_CAPTURE_DIR) {
+    await page.evaluate(()=> { app.workspace.leftSplit.collapse(); app.workspace.rightSplit.collapse(); });
+    await page.locator('.notice').first().waitFor({state:'hidden',timeout:10000});
+    await delay(350);
+  }
+  const setup = library.getByRole('button', {name:'Set up offline study', exact:true});
+  await setup.waitFor({timeout:10000});
+  if (process.env.SWORDDOCK_CAPTURE_DIR)
+    await library.locator('.vd-study-setup').screenshot({path:path.join(process.env.SWORDDOCK_CAPTURE_DIR,'offline-start.png')});
+  await studyFrame(page, 0);
+  await setup.click();
+  const modal = page.locator('.modal:has(.vd-study-setup):visible');
+  await modal.getByRole('button', {name:'Download study pack'}).waitFor();
+  if (process.env.SWORDDOCK_CAPTURE_DIR)
+    await modal.screenshot({path:path.join(process.env.SWORDDOCK_CAPTURE_DIR,'offline-study.png')});
+  await modal.getByRole('button',{name:'Choose ZIP'}).hover();
+  await studyFrame(page, 1);
+  const input = modal.getByLabel('Offline study ZIP');
+  await input.setInputFiles({name:'wrong.zip',mimeType:'application/zip',buffer:Buffer.from('invalid')});
+  await modal.getByRole('status').filter({hasText:/Choose the matching/}).waitFor({timeout:3000});
+  await input.setInputFiles(path.resolve('dist/SwordDock-study.zip'));
+  try { await modal.waitFor({state:'hidden',timeout:45000}); }
+  catch (error) { console.error('Setup dialog:',await modal.innerText()); throw error; }
+  assert.equal(await page.evaluate(()=>app.plugins.plugins.versedock.interlinear.available),true);
+  await library.getByText('5 installed resources', {exact:true}).waitFor();
+  if (process.env.SWORDDOCK_CAPTURE_DIR)
+    await library.locator('.vd-library-aside').screenshot({path:path.join(process.env.SWORDDOCK_CAPTURE_DIR,'study-installed.png')});
+  await studyFrame(page, 2);
+  result.offlineStudyInstalled = true;
+}
+
 const result = { platform: process.platform, os: release(), packageSha256: packageHash };
 await runDesktop(async (page, context) => {
   const trust = page.getByRole('button', {name: 'Trust author and enable plugins'});
@@ -180,7 +217,7 @@ await runDesktop(async (page, context) => {
   }
   assert.ok(toggle, 'Missing SwordDock switch in Community plugins.');
   await toggle.click();
-  await page.waitForFunction(() => app.commands.commands['versedock:open-reader']);
+  await page.waitForFunction(() => window.app?.commands?.commands?.['versedock:open-reader']);
   const settingsPage = toggle.page();
   if (settingsPage !== page) await settingsPage.close();
   else await page.keyboard.press('Escape');
@@ -195,10 +232,26 @@ await runDesktop(async (page, context) => {
   }
   await command(page, 'open-library');
   const library = page.locator('.vd-library:visible');
+  if (directoryInstall && !upgradeDirectory) {
+    const ready = await page.evaluate(async()=>{
+      const p=app.plugins.plugins.versedock;
+      return [p.library.metadata?.verseCount, (await p.lexicon.lookup('H6965'))?.lemma, p.interlinear.available];
+    });
+    assert.deepEqual(ready,[31103,'קוּם',false]);
+    await setUpStudy(page, library);
+  }
   await library.getByText(legacy ? '6 installed resources' : '5 installed resources', {exact: true}).waitFor();
   result.libraryContrast = await checkLibraryContrast(page, library);
   await library.getByRole('button', {name: legacy ? 'Read KJV with companion' : 'Read WEB with companion'}).click();
   const order = await observeCompanion(page);
+  if (process.env.SWORDDOCK_CAPTURE_DIR) {
+    await page.evaluate(()=> { app.workspace.leftSplit.collapse(); app.workspace.rightSplit.collapse(); });
+    await page.locator('.notice').first().waitFor({state:'hidden',timeout:10000});
+    await page.locator('.vd-reader:visible .vd-interlinear').evaluate(el=>el.scrollTop=0);
+    await page.mouse.move(4, 64);
+    await page.locator('.tooltip:visible').first().waitFor({state:'hidden', timeout:3000});
+    await studyFrame(page, 3);
+  }
   await order.selectOption('english');
   // A restart must read the saved settings from disk.
   const settingsPath = path.join(pluginDir, 'data.json');
@@ -217,15 +270,28 @@ if (upgradeDirectory) await copyDirectoryAssets(upgradeDirectory);
 await runDesktop(async page => {
   if (upgradeDirectory) {
     const expected = JSON.parse(await readFile(path.join(upgradeDirectory, 'manifest.json'), 'utf8'));
-    await page.waitForFunction(v => app.plugins.plugins.versedock?.manifest.version === v, expected.version);
+    await page.waitForFunction(v => window.app?.plugins?.plugins?.versedock?.manifest.version === v, expected.version);
+    await page.waitForFunction(() => window.app?.commands?.commands?.['versedock:open-reader'] && app.workspace.layoutReady);
     result.upgradedVersion = expected.version;
+    if (!await page.evaluate(()=>app.plugins.plugins.versedock.interlinear.available)) {
+      await command(page, 'open-library');
+      await setUpStudy(page, page.locator('.vd-library:visible'));
+    }
   }
-  await page.waitForFunction(() => app.commands.commands['versedock:open-reader']);
+  await page.waitForFunction(() => window.app?.commands?.commands?.['versedock:open-reader']);
   await command(page, 'open-reader');
   const order = await observeCompanion(page);
   assert.equal(await order.inputValue(), 'english');
   await page.screenshot({path: path.join(scratch, 'restarted-reader.png')});
   result.restartedCompanionWords = 25;
+  const resources = await page.evaluate(async () => {
+    const p = app.plugins.plugins.versedock;
+    const refs = await p.crossReferences.lookup(p.currentRef);
+    const commentary = await p.commentary.lookup(p.currentRef);
+    return [refs.length, commentary.length, (await p.lexicon.lookup('G25'))?.text];
+  });
+  assert.ok(resources[0] > 0 && resources[1] > 0 && /to love/.test(resources[2]));
+  result.restartedStudyResources = true;
   if (process.env.SWORDDOCK_TEST_ANNOTATIONS) {
     await verifyRestartedAnnotations(page);
     result.restartedAnnotations = true;

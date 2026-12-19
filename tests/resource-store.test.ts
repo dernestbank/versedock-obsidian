@@ -4,6 +4,8 @@ import {FileSystemAdapter,Platform} from 'obsidian';
 import type {App} from 'obsidian';
 import {mkdtemp,mkdir,readFile,writeFile,readdir,stat,access,rename,rm,symlink} from 'node:fs/promises';
 import {join,basename} from 'node:path';import {tmpdir} from 'node:os';
+import {createStudyStore} from '../src/obsidian/study-store';
+import {sha256} from '../src/core/module-installation';
 import {createResourceStore} from '../src/obsidian/resource-store';
 import {promoteReadingModule} from '../src/core/module-installation';
 import type {ReadingModule} from '../src/core/reading-modules';
@@ -17,6 +19,9 @@ async function fixture(){
   exists:async(path:string)=>{try{await access(full(path));return true;}catch{return false;}},
   mkdir:async(path:string)=>{await mkdir(full(path));},read:async(path:string)=>readFile(full(path),'utf8'),write:async(path:string,value:string)=>writeFile(full(path),value),
   stat:async(path:string)=>{try{const item=await stat(full(path));return {type:item.isDirectory()?'folder':'file',size:item.size};}catch{return null;}},
+  readBinary:async(path:string)=>new Uint8Array(await readFile(full(path))).buffer,
+  writeBinary:async(path:string,data:ArrayBuffer)=>writeFile(full(path),new Uint8Array(data)),
+  remove:async(path:string)=>rm(full(path)),
   list:async(path:string)=>{const entries=await readdir(full(path),{withFileTypes:true});const files:string[]=[],folders:string[]=[];for(const entry of entries){const directory=entry.isDirectory()||(entry.isSymbolicLink()&&(await stat(full(path+'/'+entry.name))).isDirectory());(directory?folders:files).push(path+'/'+entry.name);}return {files,folders};},
   rename:async(a:string,b:string)=>rename(full(a),full(b)),rmdir:async(path:string)=>rm(full(path),{recursive:true}),
   trashLocal:async(path:string)=>{await mkdir(join(base,'.trash'),{recursive:true});await rename(full(path),join(base,'.trash',basename(path)));}
@@ -24,6 +29,39 @@ async function fixture(){
  const app={vault:{adapter,configDir:'.obsidian'}} as unknown as App;
  return {base,app,root:join(base,'.obsidian/versedock/modules/v1/reading')};
 }
+describe('offline study storage',()=>{
+ it('reuses intact parts and preserves a damaged file on repair',async()=>{
+  const {base,app}=await fixture();
+  try {
+   const store=await createStudyStore(app);
+   const bytes=new Uint8Array([7,8,9]);
+   const part={bytes:bytes.length,sha256:await sha256(bytes),files:{}};
+   const root=join(base,'.obsidian/versedock/study'), name=part.sha256+'.zip';
+   await store.save(part,bytes);
+   const write=vi.spyOn(app.vault.adapter,'writeBinary');
+   await store.save(part,bytes);
+   expect(write).not.toHaveBeenCalled();
+   await writeFile(join(root,name),'bad');
+   await store.save(part,bytes);
+   expect(await store.read(part)).toEqual(bytes);
+   const saved=(await readdir(root)).find(f=>f.startsWith(name+'.damaged-'));
+   expect(await readFile(join(root,saved!),'utf8')).toEqual('bad');
+   expect(await readdir(root)).toHaveLength(2);
+  } finally {await rm(base,{recursive:true,force:true});}
+ });
+ it('rejects a symlink substituted after opening a study store',async()=>{
+  const {base,app}=await fixture(),outside=await mkdtemp(join(tmpdir(),'study-outside-'));
+  try {
+   const store=await createStudyStore(app);
+   await mkdir(join(base,'.obsidian/versedock'));
+   await symlink(outside,join(base,'.obsidian/versedock/study'),'dir');
+   const bytes=new Uint8Array([4,5]);
+   const part={bytes:bytes.length,sha256:await sha256(bytes),files:{}};
+   await expect(store.save(part,bytes)).rejects.toThrow();
+   expect(await readdir(outside)).toEqual([]);
+  } finally {await rm(base,{recursive:true,force:true});await rm(outside,{recursive:true,force:true});}
+ });
+});
 describe('production resource adapter safety',()=>{
  it('rejects a root redirected outside the vault between its ancestor inspection and canonicalization',async()=>{
   const {base,app}=await fixture(),outside=await mkdtemp(join(tmpdir(),'sworddock-outside-'));

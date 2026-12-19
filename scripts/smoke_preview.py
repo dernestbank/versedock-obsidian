@@ -20,15 +20,17 @@ ROOT = Path(__file__).resolve().parent.parent
 def validate_package(archive: Path) -> None:
     with ZipFile(archive) as zf:
         names = zf.namelist()
-        assert len(names) == len(set(names)) == 1446, "Unexpected or duplicate ZIP entries"
+        assert len(names) == len(set(names)) == 1448, "Unexpected or duplicate ZIP entries"
         assert zf.testzip() is None, "Corrupt ZIP entry"
         for entry in zf.infolist():
+            assert entry.file_size < 5_000_000, f"Installed file exceeds Sync Standard limit: {entry.filename}"
             name = PurePosixPath(entry.filename)
             assert not name.is_absolute() and ".." not in name.parts
             assert not stat.S_ISLNK(entry.external_attr >> 16)
 
         assert {"assets/sql-wasm.wasm", "assets/LICENSE-sql.js.txt",
                 "main.js", "styles.css", "manifest.json",
+                "docs/screenshots/offline-study.png", "docs/screenshots/offline-setup.gif",
                 "docs/screenshots/inline-strongs.gif", "docs/screenshots/kjvlite-interlinear.png",
                 "docs/screenshots/strongs-isaiah.png", "docs/screenshots/greek-instant-details.png",
                 "library/webp/manifest.json"}.issubset(names)

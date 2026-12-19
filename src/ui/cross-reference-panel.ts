@@ -14,6 +14,10 @@ export function crossReferenceAttribution(parent: HTMLElement): void {
 export function renderCrossReferencePanel(parent: HTMLElement, plugin: SwordDockController,
   ref: PassageReference, compact: boolean, more?: () => void): void {
   if (!compact) parent.createEl("h3", { text: "Related passages" });
+  if (!plugin.crossReferences.metadata && plugin.canSetUpStudy) {
+    textButton(parent, "Set up offline study", () => plugin.openStudySetup());
+    return;
+  }
   const results = parent.createDiv({ cls: "vd-cross-reference-list" + (compact ? " is-compact" : ""), attr: { "aria-busy": "true", "aria-live": "polite" } });
   results.createEl("p", { cls: "vd-subtle", text: "Loading local cross-references…" });
   if (compact && more) textButton(parent, "View all references", more, "vd-study-card-link");

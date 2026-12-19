@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Keep the Community plugin below 5 MB. Read and search WEB, use Strong’s dictionaries and import local modules offline from first launch. Set up the interlinear, commentary and cross-references once from the matching study ZIP or the in-app download. The complete offline ZIP includes all resources.
+- Update the discovery parser and its selector dependency to the patched version. Verify all 1,399 offline resources at build time.
+
 ## 0.1.19 — Instant Details and inline Strong’s dictionary
 
 - Open the Berean interlinear beneath any installed Bible. Instant Details explains how to use KJVLite and offers a reviewed in-app download of the tagged KJV.

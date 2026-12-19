@@ -69,6 +69,10 @@ function renderSection(parent: HTMLElement, plugin: SwordDockController, ref: Pa
 export function renderCommentaryPanel(parent: HTMLElement, plugin: SwordDockController,
   ref: PassageReference, compact: boolean, more?: () => void): void {
   parent.createEl(compact ? "strong" : "h3", { text: "Matthew Henry's Commentary", cls: "vd-commentary-title" });
+  if (!plugin.commentary.metadata && plugin.canSetUpStudy) {
+    textButton(parent, "Set up offline study", () => plugin.openStudySetup());
+    return;
+  }
   const results = parent.createDiv({ cls: "vd-commentary-results", attr: { "aria-busy": "true", "aria-live": compact ? "polite" : "off" } });
   results.createEl("p", { cls: "vd-subtle", text: "Loading local commentary…", attr: { role: "status" } });
   commentaryAttribution(parent);

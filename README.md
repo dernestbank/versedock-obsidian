@@ -10,7 +10,7 @@ Read the World English Bible offline in Obsidian. Study a verse with its Berean 
 
 ## Start reading
 
-Open the command palette and run **SwordDock Bible: Open Bible Reader**. Use Quick Jump to open a passage such as **John 3:16**. Select **Interlinear** to see the original words, transliterations, Berean English glosses and Strong’s entries. Word order and numbering follow the source. The companion explicitly identifies the 17 verses for which the source supplies no words.
+Open the command palette and run **SwordDock Bible: Open Bible Reader**. Use Quick Jump to open a passage such as **John 3:16**. Select **Interlinear** and complete [offline study setup](docs/reading-guide.md#set-up-offline-study) if prompted. You’ll see the original words, transliterations, Berean English glosses and Strong’s entries. Word order and numbering follow the source. The companion explicitly identifies the 17 verses for which the source supplies no words.
 
 ![Quick Jump previewing John 3:16–18 in the World English Bible, with Open passage below the text](docs/screenshots/quick-jump.png)
 
@@ -18,9 +18,11 @@ Open the command palette and run **SwordDock Bible: Open Bible Reader**. Use Qui
 
 ## Installation and upgrades
 
-SwordDock uses the three files that Obsidian installs from a release. The Community build includes the compressed library and SQLite engine inside `main.js`. Opening a book expands only the requested data. Reading works offline from the first launch.
+**Community plugins.** Install and enable SwordDock Bible. All 66 books of the World English Bible, search, annotations, both Strong’s dictionaries and local SQLite import work immediately offline. Open **Module Library → My library → Set up offline study** to save the Berean interlinear, Matthew Henry’s Commentary and OpenBible cross-references in the vault. Choose **Download study pack** for a one-time 28.5 MB transfer from GitHub, or **Choose ZIP** to import `SwordDock-study.zip` from the matching release. After setup all five resources work offline. [Illustrated setup](docs/reading-guide.md#set-up-offline-study)
 
-For manual installation, download **main.js**, **manifest.json** and **styles.css** from the same release. Place them directly inside `<vault>/.obsidian/plugins/versedock/`, reopen Obsidian and enable **SwordDock Bible** in Community plugins. The complete manual ZIP is an alternative. On upgrade, keep the existing plugin folder, `data.json`, study notes and installed resources. The historical plugin ID is `versedock`. [GitHub releases](https://github.com/dernestbank/versedock-obsidian/releases)
+**Fully offline installation.** Take the complete `SwordDock-Bible-<version>-offline.zip` to the device. With Obsidian closed, extract its contents directly into `<vault>/.obsidian/plugins/versedock/`. Reopen Obsidian and enable SwordDock Bible. All five resources are ready on first launch. Keep the transfer ZIPs outside the synced vault. Each file installed from the package fits the [Sync Standard file limit](https://help.obsidian.md/sync/plans). Separately imported third-party modules may exceed that limit.
+
+**Upgrades.** Keep the existing plugin folder, `data.json`, study notes and installed modules. When upgrading the 0.1.19 Community build, set up the three study resources once before going offline. An extracted offline library is recognized automatically. On a second device, check **My library** and repeat setup if the files are missing. [GitHub releases](https://github.com/dernestbank/versedock-obsidian/releases)
 
 ![SwordDock Bible 0.1.12 enabled in Obsidian’s Community plugins settings](docs/screenshots/enable-plugin.png)
 
@@ -66,6 +68,8 @@ npm run package:community
 npm run package:preview
 npm run smoke:preview
 ```
+
+A release needs the three files in `dist/community/` and `dist/SwordDock-study.zip` from the same build. Keep that exact pack filename so **Download study pack** can find it under the matching GitHub tag. Also attach the full offline ZIP from `npm run package:preview`. The build checks every resource and enforces the installed file budget.
 
 Open `test-vault` as a separate vault in Obsidian and enable the development plugin. The committed `library/webp` contains validated public-domain data, so an additional data download is not necessary just to build. To regenerate the source precisely, download `https://ebible.org/Scriptures/engwebp_vpl.zip` to `.research/engwebp_vpl.zip` and run `npm run library:build`.
 

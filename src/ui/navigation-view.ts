@@ -16,7 +16,14 @@ export class NavigationView extends ItemView {
   getIcon(): string { return "book-open"; }
   async onOpen(): Promise<void> {
     this.render();
-    this.unsubscribe = this.plugin.subscribe(() => this.updateContext());
+    let resources = this.resourceState();
+    this.unsubscribe = this.plugin.subscribe(() => {
+      const current = this.resourceState();
+      if (current !== resources) {
+        resources = current;
+        this.render();
+      } else this.updateContext();
+    });
     const event = this.app.workspace.on("active-leaf-change", () => this.updateContext());
     const update = () => this.updateContext();
     this.contentEl.ownerDocument.addEventListener(INSPECTOR_TAB_CHANGED, update);
@@ -26,6 +33,10 @@ export class NavigationView extends ItemView {
     };
   }
   async onClose(): Promise<void> { this.unsubscribe?.(); this.removeActiveListener?.(); this.contentEl.empty(); }
+  private resourceState(): string {
+    return [this.plugin.kjv.metadata, this.plugin.lexicon.metadata, this.plugin.crossReferences.metadata,
+      this.plugin.commentary.metadata].map(Boolean).join();
+  }
   private render(): void {
     const root = this.contentEl;
     root.empty(); root.addClass("versedock", "vd-navigation");

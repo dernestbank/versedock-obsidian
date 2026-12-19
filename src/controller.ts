@@ -113,6 +113,9 @@ export interface SwordDockController {
   openResources(moduleId?: string): Promise<void>;
   openSearch(): Promise<void>;
   openLibrary(): Promise<void>;
+  openStudySetup(): void;
+  recheckStudy(): Promise<boolean>;
+  readonly canSetUpStudy: boolean;
   openComparison(): Promise<void>;
   openResourceDetails(edition?: string): void;
   openStorageManagement(): void;

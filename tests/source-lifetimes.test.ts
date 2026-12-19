@@ -19,6 +19,7 @@ function fixture(){
  const plugin={app,settings:{...DEFAULT_SETTINGS,bibleEdition:'local-bible-one'},currentRef:ref,get readerBible(){return current;},
   library:blank(),kjv:blank(),lexicon:blank(),crossReferences:blank(),commentary:blank(),interlinear:{...blank(),available:false},
   subscribe(callback:()=>void){listeners.add(callback);return()=>listeners.delete(callback);},
+  recheckStudy:vi.fn(async()=>true),
   modules:{installed:[] as any[],jobs:new Map(),subscribe:()=>()=>{},storageSummary:()=>({bytes:0,files:0})},saveSettings:async()=>{}};
  return {app,plugin:plugin as unknown as SwordDockController,raw:plugin,listeners,old:current,use(next:ReturnType<typeof bible>){current=next;this.emit();},emit(){for(const callback of listeners)callback();}};
 }
@@ -59,7 +60,7 @@ describe('Library measurements and recheck lifetime',()=>{
   const f=fixture();if(type==='local'){f.raw.modules.installed.push({id:'local-one'});f.raw.modules.storageSummary=()=>({bytes:4096,files:2});}
   else {const resource=f.raw[type] as any;if(type==='interlinear')resource.available=true;else resource.metadata={title:'Ready'};resource.getStorageSummary=async()=>({bytes:4096,files:2,missing:0});}
   const view=new LibraryView({app:f.app} as unknown as WorkspaceLeaf,f.plugin);await Reflect.get(view,'updateStorageMetrics').call(view,f.app.qaRoot);
-  expect(f.app.qaRoot.textContent).toContain('4.0 KB measured locally');expect(f.app.qaRoot.textContent).toContain('2 files');
+  expect(f.app.qaRoot.textContent).toContain('4.0 KB uncompressed');expect(f.app.qaRoot.textContent).toContain('2 files');
  });
  it('retains the empty-storage message when nothing is measured',async()=>{
   const f=fixture(),view=new LibraryView({app:f.app} as unknown as WorkspaceLeaf,f.plugin);await Reflect.get(view,'updateStorageMetrics').call(view,f.app.qaRoot);expect(f.app.qaRoot.textContent).toBe('No installed files measured.');
@@ -68,7 +69,7 @@ describe('Library measurements and recheck lifetime',()=>{
   const f=fixture(),gate=deferred<boolean>();f.raw.library.initialize.mockImplementationOnce(()=>gate.promise);
   const view=new LibraryView({app:f.app} as unknown as WorkspaceLeaf,f.plugin),render=vi.spyOn(view as any,'render').mockImplementation(()=>{});
   await view.onOpen();Reflect.get(view,'recheck').call(view);if(state!=='current')await view.onClose();if(state==='reopened')await view.onOpen();const before=render.mock.calls.length;
-  gate.resolve(true);await settle();expect(render).toHaveBeenCalledTimes(before+(state==='current'?1:0));await view.onClose();
+  gate.resolve(true);await settle();expect(f.raw.recheckStudy).toHaveBeenCalledOnce();expect(render).toHaveBeenCalledTimes(before+(state==='current'?1:0));await view.onClose();
  });
 });
 describe('Storage operation completion ownership',()=>{

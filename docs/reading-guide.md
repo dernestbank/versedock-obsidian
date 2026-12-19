@@ -4,7 +4,7 @@ Start with John 3 in the bundled World English Bible (WEB). The optional Strong�
 
 | Familiar task | Follow the walkthrough |
 | --- | --- |
-| Set up SwordDock in a vault | [Install and enable](#install-and-enable) |
+| Set up SwordDock in a vault | [Install and enable](#install-and-enable), [Set up offline study](#set-up-offline-study) |
 | Read a passage and navigate the Bible | [Find a passage](#find-a-passage), [Set up the Reader](#set-up-the-reader) |
 | Study Scripture with commentary, cross-references and dictionaries | [Use the Inspector](#use-the-inspector), [Study a word](#study-a-word) |
 | Open Strong’s numbers beside KJV words | [Use inline Strong’s numbers](#use-inline-strongs-numbers) |
@@ -19,6 +19,22 @@ Start with John 3 in the bundled World English Bible (WEB). The optional Strong�
 In Obsidian, open **Settings → Community plugins → Browse**, find **SwordDock Bible**, then choose **Install** and **Enable**. To update an existing installation, use **Check for updates** in **Community plugins**. The Reader opens with the bundled WEB and works offline. See the README for manual installation and keeping existing vault data during upgrades.
 
 ![Community plugins with SwordDock Bible installed and ready to enable](screenshots/enable-plugin.png)
+
+## Set up offline study
+
+The Community install opens the World English Bible immediately. The two Strong’s dictionaries and local import also work offline. To add the interlinear, commentary and cross-references, follow these steps once per vault. If **My library** already lists all five resources as installed, go straight to the passage.
+
+1. Open **Module Library → My library → Set up offline study**. You can also choose **Interlinear** in the Reader and start setup beneath the verse.
+2. Choose **Download study pack** to fetch 28.5 MB from the project’s GitHub release. For a device without a connection, copy the matching `SwordDock-study.zip` from another device and select **Choose ZIP**. Keep the ZIP outside the synced vault.
+3. Wait for the confirmation that all three resources are ready. Open John 3:16 in **Interlinear**, then open the Inspector to check commentary and related passages. Reopen Obsidian offline to continue studying.
+
+![The offline setup dialog offers a download or a local study ZIP](screenshots/offline-study.png)
+
+![From My library through study setup to the Greek interlinear under John 3:16](screenshots/offline-setup.gif)
+
+If a transfer stops, retry setup. SwordDock verifies the pack and reuses matching data. To replace damaged data, choose **Repair offline study** in My library and supply the matching pack again. The command palette also offers **Set up offline study**. If another device has copied the data into your vault, choose **Recheck bundled resources**.
+
+Upgrading the 0.1.19 Community build replaces the large file that contained the study library. Complete this step before travelling. For a completely offline first launch, extract the full `SwordDock-Bible-<version>-offline.zip` into the plugin folder as described in the [installation guide](../README.md#installation-and-upgrades). That archive already contains the library.
 
 ## Find a passage
 
@@ -111,7 +127,7 @@ Use the notebook button next to a selected verse or range to open its linked stu
 
 ## Find your offline resources
 
-Run **Open Module Library** and select **My library**. On a fresh install you’ll find WEB, Strong’s dictionaries, the Berean companion, cross-references and Matthew Henry’s Commentary. **Read WEB** opens the Reader. **Import local file** lets you preview a compatible module before installing it.
+Run **Open Module Library** and select **My library**. The Community installation starts with WEB and Strong’s dictionaries. The [offline study pack](#set-up-offline-study) or the complete offline installation adds the Berean companion, cross-references and Matthew Henry’s Commentary. **Read WEB** opens the Reader. **Import local file** lets you preview a compatible module before installing it.
 
 ![My library showing the World English Bible, Strong’s dictionaries, installed-resource count and import control](screenshots/module-library.png)
 
