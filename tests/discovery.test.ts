@@ -19,6 +19,13 @@ const listing = (name: string, next = '') =>
   '</a></h3><span itemprop="name">Publisher</span></div>' +
   next;
 describe('publisher catalogue', () => {
+  it('decodes publisher entities as data and keeps selector-like titles inert', () => {
+    const result = parseDiscoveryPage(official, official.url, html.replace(
+      'Test Bible', 'A &amp; B &#8212; [title] &lt;em&gt;'
+    ));
+    expect(result.entries).toHaveLength(1);
+    expect(result.entries[0].title).toBe('A & B — [title] <em>');
+  });
   it('identifies languages, download sizes and the six existing module identities', () => {
     expect(parseDiscoveryPage(official, official.url, html).entries[0]).toMatchObject({
       title: 'Test Bible',

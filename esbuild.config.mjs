@@ -6,7 +6,7 @@ const dependencyLicenses = [
   'assets/LICENSE-sql.js.txt', 'node_modules/fflate/LICENSE',
   ...['node-html-parser', 'css-select', 'css-what', 'dom-serializer', 'domelementtype',
     'domhandler', 'domutils', 'entities', 'nth-check'].map(name => 'node_modules/' + name + '/LICENSE'),
-  'node_modules/he/LICENSE-MIT.txt', 'assets/LICENSE-boolbase.txt'
+  'node_modules/dom-serializer/node_modules/entities/LICENSE', 'node_modules/boolbase/LICENSE'
 ];
 const config = {
   entryPoints: ["src/main.ts"],
